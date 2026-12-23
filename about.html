@@ -29,8 +29,8 @@
 <style>
 *{box-sizing:border-box;margin:0}
 /* ── DOCS PAGE (Apple HIG-style: grouped surfaces, hairlines, translucent sidebar) ── */
-:root,[data-theme="light"]{--fillblue:#0062CC;--bg:#F2F2F7;--l1:#FFFFFF;--l2:#F2F2F7;--l3:#E9E9EE;--sep:rgba(60,60,67,.18);--sep2:rgba(60,60,67,.1);--t1:#000;--t2:#1C1C1E;--t3:#48484A;--t4:#5F5F66;--primary:#0062CC;--green:#248A3D;--red:#D70015;--card-shadow:none;--tile:#fff;--logo:#0D0D0D;--mat:rgba(255,255,255,.88)}
-[data-theme="dark"]{--fillblue:#0A6FD6;--bg:#000;--l1:#1C1C1E;--l2:#2C2C2E;--l3:#3A3A3C;--sep:rgba(84,84,88,.55);--sep2:rgba(84,84,88,.3);--t1:#fff;--t2:#EBEBF5;--t3:#A1A1A8;--t4:#9A9AA0;--primary:#0A84FF;--green:#30D158;--red:#FF453A;--card-shadow:none;--tile:#1C1C1E;--logo:#fff;--mat:rgba(28,28,30,.88)}
+:root,[data-theme="light"]{--fillblue:#4F46E5;--bg:#F2F2F7;--l1:#FFFFFF;--l2:#F2F2F7;--l3:#E9E9EE;--sep:rgba(60,60,67,.18);--sep2:rgba(60,60,67,.1);--t1:#000;--t2:#1C1C1E;--t3:#48484A;--t4:#5F5F66;--primary:#4F46E5;--green:#248A3D;--red:#D70015;--card-shadow:none;--tile:#fff;--logo:#0D0D0D;--mat:rgba(255,255,255,.88)}
+[data-theme="dark"]{--fillblue:#5B53EA;--bg:#000;--l1:#1C1C1E;--l2:#2C2C2E;--l3:#3A3A3C;--sep:rgba(84,84,88,.55);--sep2:rgba(84,84,88,.3);--t1:#fff;--t2:#EBEBF5;--t3:#A1A1A8;--t4:#9A9AA0;--primary:#A3A1FF;--green:#30D158;--red:#FF453A;--card-shadow:none;--tile:#1C1C1E;--logo:#fff;--mat:rgba(28,28,30,.88)}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{overflow-x:hidden;background:var(--bg);color:var(--t1);font-family:'Inter','Plus Jakarta Sans',-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 .dx-top{position:sticky;top:0;z-index:50;background:var(--mat);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding-top:env(safe-area-inset-top)}
@@ -53,7 +53,7 @@ body{overflow-x:hidden;background:var(--bg);color:var(--t1);font-family:'Inter',
 .dx-toc nav{display:flex;flex-direction:column;gap:1px;margin-top:4px}
 .dx-toc a{color:var(--t2);text-decoration:none;padding:7px 10px;border-radius:8px;font-weight:500}
 .dx-toc a:hover{background:var(--l3)}
-.dx-toc a.active{background:var(--primary);color:#fff;font-weight:600}
+.dx-toc a.active{background:var(--fillblue);color:#fff;font-weight:600}
 @media(min-width:1024px){.dx-toc{position:sticky;top:72px;align-self:start;max-height:calc(100vh - 92px);overflow:auto}.dx-toc summary{pointer-events:none}}
 .dx-main{min-width:0}
 .dx-hero{border-radius:20px;padding:28px 22px;background:var(--l1);border:.5px solid var(--sep);margin-bottom:28px}
@@ -77,7 +77,7 @@ code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:.88em;b
 .formula code{display:block;background:var(--l2);padding:12px 14px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.7;white-space:normal}
 .steps{counter-reset:s;list-style:none;margin:16px 0!important;padding:0}
 .steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;margin:0}
-.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font:700 14px/32px 'Inter',sans-serif;text-align:center}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--fillblue);color:#fff;font:700 14px/32px 'Inter',sans-serif;text-align:center}
 .steps li::after{content:'';position:absolute;left:15.5px;top:38px;bottom:4px;width:1px;background:var(--sep)}
 .steps li:last-child::after{display:none}
 .steps strong{color:var(--t1);display:block;margin-bottom:2px}
@@ -162,8 +162,10 @@ code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:.88em;b
 
   <section class="dx-sec"><h2>What it does</h2>
     <ul>
-      <li>Covers 33 commodities: precious metals, industrial and battery metals, energy and agri.</li>
+      <li>Covers 40 commodities: precious metals, industrial and battery metals, energy and fuels, agri and fertiliser. A Geopolitics view groups the ones that react to wars, sanctions and shipping routes.</li>
       <li>Shows import landed prices in rupees, in units used in India such as per gram, per kg, per quintal and per tonne.</li>
+      <li>Works out the landed cost of any quantity, and lets you test other exchange rates, duties and extra costs.</li>
+      <li>Shows price history as charts in dollars or landed rupees, with a table, a heat map and price alerts.</li>
       <li>Runs in your browser as a static site on GitHub Pages. A scheduled GitHub Actions job is scheduled to publish a price snapshot every 5 minutes (GitHub may run it less often), and precious metals spot is read about every minute. There is no login or database.</li>
       <li>Explains every formula, duty rate and data source in the <a href="docs.html">documentation</a>.</li>
     </ul>

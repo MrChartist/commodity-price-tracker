@@ -1,7 +1,7 @@
 {
   "name": "commodity-price-tracker",
   "version": "1.1.0",
-  "description": "India Commodity Price Tracker: import landed prices in rupees for 33 commodities from international futures, live USD/INR and Indian customs duty.",
+  "description": "India Commodity Price Tracker: import landed prices in rupees for 40 commodities from international futures, live USD/INR and Indian customs duty.",
   "author": "Mr. Chartist",
   "license": "MIT",
   "engines": { "node": ">=18" },

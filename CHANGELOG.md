@@ -4,6 +4,29 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+### Added
+- Seven commodities: LNG (Asia, JKM), European natural gas (TTF), petrol, diesel, thermal coal, uranium and urea. The total is now 40.
+- A Geopolitics view of 19 commodities with a note on why each is watched, and the dollar index, US 10-year yield and VIX beside the FX rates.
+- Landed cost calculator with sliders for USD/INR, duty and extra costs.
+- Table and heat map layouts, 3-month lines on cards, 52-week ranges, and week, month, 3-month and year changes.
+- Charts in landed rupees (each day at its own USD/INR rate), a line style, and comparison of two commodities.
+- Price alerts stored on the device and checked while the page is open, CSV download, share as image, and links that keep the view, sort and chart.
+- `sparks.json` on the `data` branch, a small summary of chart history for the dashboard.
+
+### Changed
+- New dashboard design with motion for number changes, re-sorting, opening a commodity and switching theme. All of it is off when the system asks for reduced motion.
+- `app.js` is split: the interface is in `ui.js`, history in `history.js`, animation in `motion.js`.
+- Iron ore and palm oil now use daily futures settlements instead of typed-in levels.
+- Indicative levels for zinc, nickel, lead, tin, lithium and cobalt refreshed, each with its own date and source. Canola oil is unchanged from 2026-06-12.
+- Petrol and diesel duty includes a fixed levy per litre.
+
+### Fixed
+- Cotton duty exemption extended to 31 December 2026 (Notification 35/2026-Customs).
+- Crude palm oil and soybean oil duty reduced from 16.5% to 11%, effective 24 September 2026.
+- Charts of contracts quoted in US cents (grains, softs, livestock) showed cents labelled as dollars.
+- More contract changes are detected, so a jump between contract months is not shown as a day change.
+- A link to a chart could fail with "charting library could not be loaded" because scripts ran out of order.
+
 ### Fixed (full project check)
 - Accessibility: axe-core reports no violations on any page, in light and dark, at phone and desktop sizes. Fixed AA colour contrast (muted text, links, the LIVE pill, the duty badge, active buttons), accessible names that did not match visible text, skipped heading levels, an unnamed navigation landmark, a keyboard-unreachable FX strip, an unnamed logo link on small screens, and links that relied on colour alone.
 - Futures contract rolls: a front-month roll (large gap on a volume spike, seen on Lean Hogs at -10.8%) no longer shows as a day change or as "Top loser". The price is kept and the change is explained in a tooltip.

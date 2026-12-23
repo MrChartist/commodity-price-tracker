@@ -6,13 +6,13 @@
 
 <p align="center">
   <b>What does it actually cost to bring it into India?</b><br>
-  Live import landed prices in rupees for 33 commodities, calculated from international benchmarks,<br>
+  Live import landed prices in rupees for 40 commodities, calculated from international benchmarks,<br>
   the live USD/INR rate and Indian customs duty. Free, open source, no login, no tracking.
 </p>
 
 <p align="center">
   <a href="https://commodity.mrchartist.com/"><img src="https://img.shields.io/badge/Live-commodity.mrchartist.com-007AFF?style=flat-square" alt="Live dashboard"></a>
-  <img src="https://img.shields.io/badge/Commodities-33-30D158?style=flat-square" alt="33 commodities">
+  <img src="https://img.shields.io/badge/Commodities-40-30D158?style=flat-square" alt="40 commodities">
   <img src="https://img.shields.io/badge/Dependencies-0-8E8E93?style=flat-square" alt="Zero dependencies">
   <img src="https://img.shields.io/badge/Hosting-GitHub_Pages-8E8E93?style=flat-square" alt="GitHub Pages">
   <img src="https://img.shields.io/badge/PWA-offline_ready-0A84FF?style=flat-square" alt="PWA">
@@ -28,6 +28,10 @@
   <img src="assets/screenshots/chart.png" alt="Futures price chart" width="64%">
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/heatmap.png" alt="Heat map of one-year changes for the commodities in the Geopolitics view" width="100%">
+</p>
+
 ---
 
 ## What it does
@@ -38,17 +42,20 @@ International prices are quoted in dollars, per ounce, barrel or bushel. Indian 
 India landed price = (international price ÷ unit conversion) × USD/INR × (1 + duty)
 ```
 
-Each card shows one headline rupee price. Open **Details** for the full breakdown (purities, per-kg and per-10g values, contract-lot equivalents), the duty applied and the data source.
+Each card shows one headline rupee price. Open a card for the full breakdown (each step of the calculation, purities, per-kg and per-10g values, contract-lot equivalents), the chart, the duty applied and the data source.
 
 | | |
 |---|---|
-| **33 commodities** | Precious metals, industrial and battery metals, energy, and agri: gold, silver, platinum, palladium, copper, aluminium, steel, crude oil, natural gas, wheat, cotton, coffee, palm oil and more |
+| **40 commodities** | Precious metals, industrial and battery metals, energy, agri and fertiliser: gold, silver, copper, steel, crude oil, LNG, European gas, petrol, diesel, coal, uranium, wheat, palm oil, urea and more |
+| **Geopolitics view** | Groups the 19 commodities that react to wars, sanctions, shipping routes and export limits, with a short note on why each is watched. The dollar index, US 10-year yield and VIX sit beside the FX rates |
+| **Landed cost calculator** | Any quantity of any commodity, with sliders to test other USD/INR rates, duties and extra costs |
 | **Indian units** | Gold in ₹/g and ₹/10g (24K, 22K, 18K), grains in ₹/quintal, oils and softs in ₹/kg, lumber in ₹/cu ft |
 | **Duty aware** | BCD, AIDC and SWS per commodity, including date-based changes (for example cotton) |
 | **Volume and open interest** | Latest and previous session volume, weekly open interest with week-on-week change, and managed-money net positioning (CFTC), with a volume histogram on every chart |
 | **Honest status** | Every price is labelled Live, Cached, Stale or Indicative, with its real age |
-| **Charts** | Candlestick history from 1 month to the full available range |
-| **Watchlist and share** | Star your commodities, copy or share a price, link straight to a category or chart |
+| **Charts** | Candles or a line from 1 month to the full available range, in dollars or landed rupees, with a second commodity to compare |
+| **Three layouts** | Cards with 3-month lines, a sortable table with 52-week ranges, and a heat map by day, week, month or year |
+| **Watchlist, alerts and export** | Star commodities, set a landed-price alert (checked while the page is open), download CSV, save a price as an image, link straight to any view |
 | **Works offline** | Installable as an app; shows the last known prices when you are offline |
 | **Clean by design** | Light and dark themes, keyboard friendly (`/` to search, `Esc` to close), accessible, fast on a phone |
 
@@ -71,9 +78,10 @@ flowchart LR
 | Futures, USD/INR, FX strip | Yahoo Finance via the `data` branch | Scheduled every 5 minutes, but GitHub often runs schedules much less often (hours, on new or quiet repositories). The app shows the real age and flags it Stale after 20 minutes |
 | Chart history and volume bars | Yahoo Finance via the `data` branch | Refreshed every 6 hours |
 | Open interest, managed-money net | CFTC Commitments of Traders via the `data` branch | Weekly (as of Tuesday, published Friday) |
-| Nine commodities with no free live feed | Typed-in indicative levels in `app.js` | As of 2026-06-12. **Needs verification** |
+| LNG (JKM), iron ore, palm oil, urea | Yahoo Finance via the `data` branch | Last daily settlement, shown with its date |
+| Nine commodities with no free live feed | Typed-in indicative levels in `app.js` | Each shows its own date (17 to 23 December 2026; canola oil 2026-06-12). **Needs verification** |
 
-The nine indicative commodities (zinc, nickel, lead, tin, iron ore, lithium, cobalt, canola oil, palm oil) are always badged **Indicative**. Their feeds are not freely available, and a stale feed shown as live would be worse than an honest label.
+The nine indicative commodities (zinc, nickel, lead, tin, lithium, cobalt, thermal coal, uranium, canola oil) are always badged **Indicative**. Their feeds are not freely available, and a stale feed shown as live would be worse than an honest label.
 
 Notes on freshness: GitHub can delay scheduled runs at busy times and on new or quiet repositories (a first measurement here was one run in 13 hours). To keep data fresh, trigger **Update prices** from an external scheduler or press **Run workflow**. Also, and it pauses schedules in a repository with no activity for 60 days. The app flags any price older than 20 minutes as Stale.
 
@@ -108,7 +116,10 @@ Open <http://localhost:3000>. The local server generates the same live data file
 
 ```
 index.html · docs.html · about.html · 404.html   Pages
-app.js            Commodity table, duty rules, pricing engine, UI logic
+app.js            Commodity table, duty rules, data fetching, pricing engine
+ui.js             Cards, table, heat map, calculator, charts, alerts
+history.js        Summarises price history (shared by the browser and the scripts)
+motion.js         Animation helpers; all of it respects reduced motion
 style.css         Design system (light and dark)
 config.js         Where live data is read from
 sw.js             Offline support
