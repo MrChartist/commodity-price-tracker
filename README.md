@@ -20,17 +20,10 @@
 </p>
 
 <p align="center">
-  <img src="assets/screenshots/dashboard-dark.png" alt="Dashboard in dark mode with live international prices and India landed rupee prices" width="100%">
+  <img src="assets/screenshots/dashboard-dark.png" alt="Dashboard in dark theme with the landed cost calculator, market summary and filters" width="100%">
 </p>
 
-<p align="center">
-  <img src="assets/screenshots/mobile.png" alt="Mobile view" width="32%">
-  <img src="assets/screenshots/chart.png" alt="Futures price chart" width="64%">
-</p>
-
-<p align="center">
-  <img src="assets/screenshots/heatmap.png" alt="Heat map of one-year changes for the commodities in the Geopolitics view" width="100%">
-</p>
+**Contents:** [What it does](#what-it-does) · [Feature tour](#feature-tour) · [How to use](#how-to-use) · [Commodities](#the-40-commodities) · [Worked example](#worked-example) · [Shortcuts and links](#keyboard-shortcuts-and-links) · [Data](#how-the-data-stays-live) · [Run it locally](#run-it-locally) · [Fork it](#fork-it-and-run-your-own)
 
 ---
 
@@ -39,10 +32,10 @@
 International prices are quoted in dollars, per ounce, barrel or bushel. Indian buyers think in rupees, per gram, kilogram or quintal, after duty. This tracker does that conversion in the open:
 
 ```
-India landed price = (international price ÷ unit conversion) × USD/INR × (1 + duty)
+India landed price = (international price ÷ unit conversion) × USD/INR × (1 + duty) + fixed levy per unit
 ```
 
-Each card shows one headline rupee price. Open a card for the full breakdown (each step of the calculation, purities, per-kg and per-10g values, contract-lot equivalents), the chart, the duty applied and the data source.
+The fixed levy applies only to petrol and diesel. Each card shows one headline rupee price. Open a card for the full breakdown (each step of the calculation, purities, per-kg and per-10g values, contract-lot equivalents), the chart, the duty applied and the data source.
 
 | | |
 |---|---|
@@ -58,6 +51,128 @@ Each card shows one headline rupee price. Open a card for the full breakdown (ea
 | **Watchlist, alerts and export** | Star commodities, set a landed-price alert (checked while the page is open), download CSV, save a price as an image, link straight to any view |
 | **Works offline** | Installable as an app; shows the last known prices when you are offline |
 | **Clean by design** | Light and dark themes, keyboard friendly (`/` to search, `Esc` to close), accessible, fast on a phone |
+
+## Feature tour
+
+The screenshots use prices fetched on 23 December 2026. They are not current prices, and they are not NSE or MCX data.
+
+### Landed cost calculator
+
+Choose a quantity, unit and commodity. The bar splits the result into goods at world price, customs duty and your own extra costs. The sliders let you test another USD/INR rate, another duty rate, or a percentage for freight, GST or margin. The screenshot shows 100 kg of copper with all three sliders changed, so it is a what-if figure, not the current landed price.
+
+<img src="assets/screenshots/calculator.png" alt="Calculator showing 100 kg of copper with USD/INR 95, duty 7.5% and 18% extra costs" width="100%">
+
+### Cards, table and heat map
+
+The same list has three layouts. Cards carry a 3-month line. The table sorts by any column and shows 52-week ranges. The heat map colours the change over a day, week, month, 3 months or year.
+
+<img src="assets/screenshots/table.png" alt="Table layout with landed price, international price, changes, 52-week range and duty" width="100%">
+
+<img src="assets/screenshots/heatmap.png" alt="Heat map of one-year changes for the commodities in the Geopolitics view" width="100%">
+
+### Commodity page and charts
+
+Opening a commodity shows the chart beside the calculation, performance, volume and open interest, price alerts and sharing.
+
+<img src="assets/screenshots/chart.png" alt="Brent crude candle chart with the price breakdown beside it" width="100%">
+
+Charts can be drawn in landed rupees. Each day uses its own USD/INR rate and today's duty.
+
+<img src="assets/screenshots/chart-rupee.png" alt="Gold line chart in landed rupees per gram" width="100%">
+
+Compare draws a second commodity as a percentage change from the same start date.
+
+<img src="assets/screenshots/chart-compare.png" alt="Gold and silver compared as percentage change over one year" width="100%">
+
+### Light theme and phones
+
+<img src="assets/screenshots/dashboard-light.png" alt="Dashboard in light theme" width="100%">
+
+<p align="center">
+  <img src="assets/screenshots/mobile.png" alt="Dashboard on a phone" width="32%">
+  &nbsp;&nbsp;
+  <img src="assets/screenshots/mobile-commodity.png" alt="LNG commodity page on a phone" width="32%">
+</p>
+
+### Documentation page
+
+[docs.html](docs.html) has the methodology, the duty matrix, unit conversions and a searchable glossary.
+
+<img src="assets/screenshots/docs.png" alt="Documentation page showing the duty rate matrix" width="100%">
+
+## How to use
+
+1. **Work out a cost.** At the top of the dashboard, type a quantity and pick a unit and commodity. On a phone, press **Change the rate, duty or extra costs** to see the sliders.
+2. **Test a what-if.** Move a slider. **Reset to live values** restores the current rate and duty; **Copy result** copies the figure with its break-up.
+3. **Find a commodity.** Use the category tabs or the search box, and choose a sort order.
+4. **Change the layout.** Pick Cards, Table or Heat map. On wider screens, **Download CSV** saves the current list.
+5. **Open a commodity.** Press its card, row or tile. Pick a time range, candles or line, dollars or rupees, and a second commodity to compare.
+6. **Keep a watchlist.** Press the star. The list is saved in your browser only.
+7. **Set an alert.** On the commodity page, enter a landed price. It is checked at each refresh while the page is open.
+8. **Share.** Use **Share price** or **Save as image** on the commodity page.
+9. **Install.** Use your browser's install or "Add to Home Screen" option. Offline, the last saved prices are shown and marked as such.
+
+## The 40 commodities
+
+† Indicative level, typed in by hand with its own date. No live price and no chart. **Needs verification.**
+‡ No landed price: uranium is imported only by the government, and live cattle import is prohibited.
+
+| Category | Commodities |
+|---|---|
+| **Precious metals** (4) | Gold, Silver, Platinum, Palladium |
+| **Industrial and battery metals** (10) | Copper, Aluminium, Zinc †, Nickel †, Lead †, Tin †, Steel (HRC), Iron Ore, Lithium (Carbonate) †, Cobalt † |
+| **Energy** (9) | Crude Oil (WTI), Brent Crude, Natural Gas, LNG (Asia, JKM), Natural Gas (Europe, TTF), Petrol (RBOB), Diesel (ULSD), Thermal Coal (Newcastle) †, Uranium (U3O8) † ‡ |
+| **Agri and fertiliser** (17) | Wheat, Corn (Maize), Soybean, Soybean Oil, Sugar, Cotton, Coffee, Cocoa, Rice (Rough), Soybean Meal, Orange Juice, Lumber, Canola Oil †, Palm Oil (CPO), Lean Hogs (Pork), Urea (Fertiliser), Live Cattle ‡ |
+
+## Worked example
+
+Figures as fetched on 23 December 2026 (16:57 UTC), with the duty rates configured in `app.js` on that date. They will differ today. Duty rates **need verification**.
+
+**Gold, 10 g** (spot USD 3,588.71 per troy ounce, USD/INR 92.835, duty 15%):
+
+| Step | Value per gram |
+|---|---|
+| 3,588.71 ÷ 31.1035 | USD 115.38 |
+| × 92.835 | ₹10,711.27 |
+| + duty at 15% | ₹1,606.69 |
+| Landed | ₹12,317.96 |
+
+For 10 g this is **₹1,23,180**.
+
+**Petrol, 1 litre** (RBOB USD 2.4772 per US gallon, USD/INR 92.835, duty 2.75% plus ₹11.90 per litre):
+
+| Step | Value per litre |
+|---|---|
+| 2.4772 ÷ 3.785412 | USD 0.6544 |
+| × 92.835 | ₹60.75 |
+| + duty at 2.75% | ₹1.67 |
+| + fixed levy | ₹11.90 |
+| Landed | **₹74.32** |
+
+This is a US wholesale benchmark with import duty. It is not the pump price, which includes dealer commission and state VAT.
+
+## Keyboard shortcuts and links
+
+| Key | Action |
+|---|---|
+| `/` | Go to the search box |
+| `Enter` | Open the focused commodity |
+| `←` `→` | Previous or next commodity, on the commodity page |
+| `Esc` | Close the commodity page; on the dashboard, clear the search |
+
+The address bar keeps your view, so any view can be bookmarked or shared. Parameters go after `#` and are joined with `&`.
+
+| Parameter | Values |
+|---|---|
+| `cat` | `geo`, `energy`, `precious`, `industrial`, `agri`, `watchlist` (leave out for all) |
+| `q` | Search text |
+| `sort` | `az`, `gainers`, `losers`, `week`, `month`, `year`, `duty` |
+| `view` | `cards`, `table`, `map` |
+| `chart` | A commodity key from `app.js`, for example `gold`, `brentcrude`, `lng`, `ttfgas` |
+
+Examples: [`#cat=energy&sort=gainers&view=table`](https://commodity.mrchartist.com/#cat=energy&sort=gainers&view=table) · [`#cat=geo&view=map`](https://commodity.mrchartist.com/#cat=geo&view=map) · [`#chart=gold`](https://commodity.mrchartist.com/#chart=gold)
+
+A watchlist is stored on each device, so a `cat=watchlist` link shows the reader's own list.
 
 ## How the data stays live
 
@@ -83,7 +198,7 @@ flowchart LR
 
 The nine indicative commodities (zinc, nickel, lead, tin, lithium, cobalt, thermal coal, uranium, canola oil) are always badged **Indicative**. Their feeds are not freely available, and a stale feed shown as live would be worse than an honest label.
 
-Notes on freshness: GitHub can delay scheduled runs at busy times and on new or quiet repositories (a first measurement here was one run in 13 hours). To keep data fresh, trigger **Update prices** from an external scheduler or press **Run workflow**. Also, and it pauses schedules in a repository with no activity for 60 days. The app flags any price older than 20 minutes as Stale.
+Notes on freshness: GitHub can delay scheduled runs at busy times and on new or quiet repositories (a first measurement here was one run in 13 hours). To keep data fresh, trigger **Update prices** from an external scheduler or press **Run workflow**. Also, GitHub pauses schedules in a repository with no activity for 60 days. The app flags any price older than 20 minutes as Stale.
 
 ## Run it locally
 
@@ -120,7 +235,8 @@ app.js            Commodity table, duty rules, data fetching, pricing engine
 ui.js             Cards, table, heat map, calculator, charts, alerts
 history.js        Summarises price history (shared by the browser and the scripts)
 motion.js         Animation helpers; all of it respects reduced motion
-style.css         Design system (light and dark)
+pages.js          Theme, contents, duty filter and glossary search on the docs, about and 404 pages
+style.css         Design system (light and dark), shared by all pages
 config.js         Where live data is read from
 sw.js             Offline support
 vendor/           Self-hosted charting library with its licence and notice
@@ -128,8 +244,6 @@ scripts/          Data fetchers, publisher and local dev server (Node, no packag
 .github/workflows Price updates, chart updates, site deploy
 assets/ · brand/ · icons/   Screenshots, Mr. Chartist logo, app icons
 ```
-
-Methodology, the duty matrix, unit conversions and a searchable glossary are in [docs.html](docs.html).
 
 ## Accuracy and limits
 

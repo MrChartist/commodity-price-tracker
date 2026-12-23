@@ -47,8 +47,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Commodities">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=DM+Serif+Display&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=DM+Serif+Display&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="pwa-register.js" defer></script>
 <script type="application/ld+json">
@@ -210,9 +210,11 @@
           <label class="sr-only" for="calc-unit">Unit</label>
           <select id="calc-unit"></select>
           <span>of</span>
-          <label class="sr-only" for="calc-key">Commodity</label>
-          <select id="calc-key"></select>
-          <span>lands at</span>
+          <span class="calc-tail">
+            <label class="sr-only" for="calc-key">Commodity</label>
+            <select id="calc-key"></select>
+            <span>lands at</span>
+          </span>
         </div>
         <output class="calc-total" id="calc-total" for="calc-qty calc-unit calc-key calc-fx calc-duty calc-extra">—</output>
         <div class="stack" id="calc-stack" aria-hidden="true">

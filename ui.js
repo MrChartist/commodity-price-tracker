@@ -408,6 +408,7 @@ function renderCalc(roll = false) {
   const [g, d, x] = $('calc-stack').children;
   const sum = r.total || 1;
   g.style.flexGrow = r.goods / sum; d.style.flexGrow = r.duty / sum; x.style.flexGrow = r.extra / sum;
+  d.hidden = !r.duty; x.hidden = !r.extra; // an empty segment would still leave its gap at the end of the bar
   $('calc-legend').innerHTML = `<div class="k-goods"><dt>Goods at world price</dt><dd>${inr(r.goods)}</dd></div><div class="k-duty"><dt>Customs duty</dt><dd>${inr(r.duty)}</dd></div>${r.extra ? `<div class="k-extra"><dt>Your extra costs</dt><dd>${inr(r.extra)}</dd></div>` : ''}`;
 
   const live = getDuty(COMMODITIES[calc.key]);

@@ -12,15 +12,21 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Charts in landed rupees (each day at its own USD/INR rate), a line style, and comparison of two commodities.
 - Price alerts stored on the device and checked while the page is open, CSV download, share as image, and links that keep the view, sort and chart.
 - `sparks.json` on the `data` branch, a small summary of chart history for the dashboard.
+- A longer README with a feature tour, how-to, commodity list, worked example, keyboard shortcuts and link parameters.
 
 ### Changed
 - New dashboard design with motion for number changes, re-sorting, opening a commodity and switching theme. All of it is off when the system asks for reduced motion.
+- The docs, about and 404 pages now use the dashboard's header, footer, surfaces and type, with each commodity's colour in the docs tables.
+- On phones, gainers and losers sit side by side, and the calculator sentence wraps as "commodity lands at".
 - `app.js` is split: the interface is in `ui.js`, history in `history.js`, animation in `motion.js`.
 - Iron ore and palm oil now use daily futures settlements instead of typed-in levels.
 - Indicative levels for zinc, nickel, lead, tin, lithium and cobalt refreshed, each with its own date and source. Canola oil is unchanged from 2026-06-12.
 - Petrol and diesel duty includes a fixed levy per litre.
 
 ### Fixed
+- On phones the table no longer cuts off the day change.
+- The calculator's cost bar is rounded at both ends.
+- Lists in the docs and about pages show their bullets.
 - Cotton duty exemption extended to 31 December 2026 (Notification 35/2026-Customs).
 - Crude palm oil and soybean oil duty reduced from 16.5% to 11%, effective 24 September 2026.
 - Charts of contracts quoted in US cents (grains, softs, livestock) showed cents labelled as dollars.
