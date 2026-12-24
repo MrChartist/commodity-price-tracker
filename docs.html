@@ -197,7 +197,7 @@
         <div class="card2"><span class="tag">Open interest</span><h3>CFTC Commitments of Traders</h3><p>Weekly open interest and managed-money net positions, as of Tuesday and published on Friday. Mapped only where the CFTC contract matches the instrument we price (23 commodities). Not shown for the other 17, because no contract there is a clean match. It is weekly data and is always labelled with its date.</p></div>
         <div class="card2"><span class="tag">Spot</span><h3>gold-api.com</h3><p>Spot price for Gold, Silver, Platinum and Palladium, read directly from the browser about every 60 seconds. India's bullion price follows spot, so the price shown is spot; the daily change comes from the COMEX/NYMEX futures in the snapshot. The same feed is also fetched by Actions for the snapshot.</p></div>
         <div class="card2"><span class="tag">Manual</span><h3>Indicative levels</h3><p>Zinc, Nickel, Lead, Tin, Lithium (Carbonate), Cobalt, Thermal Coal, Uranium, Canola Oil. Updated by hand in <code>app.js</code>. The date and source of each level are in the table below and on its card.</p></div>
-        <div class="card2"><span class="tag">Charts</span><h3>Lightweight Charts</h3><p>Open-source charting library by TradingView (v4.1.3). Chart history comes from Yahoo Finance for the commodities that have a futures symbol. See <a href="#features">Tools on the dashboard</a>.</p></div>
+        <div class="card2"><span class="tag">Charts</span><h3>Chartist Lite</h3><p>Mr. Chartist’s own open-source charting library (<a href="https://github.com/MrChartist/Lite_Charts" target="_blank" rel="noopener">source</a>, Apache-2.0), served from this site. Chart history comes from Yahoo Finance for the commodities that have a futures symbol. See <a href="#features">Tools on the dashboard</a>.</p></div>
         <div class="card2"><span class="tag">Browser</span><h3>localStorage cache</h3><p>Last prices, FX, your watchlist, price alerts and theme are saved in your browser only. Chart series are cached for 6 hours.</p></div>
       </div>
       <h3 class="dx-h3">Price source per commodity</h3>
@@ -209,7 +209,9 @@
       <ul>
         <li><strong>Landed cost calculator.</strong> Choose a quantity and a commodity. Move the USD/INR, duty and extra-cost sliders to test other values. The extra-cost slider is a single percentage added to the landed price, for freight, GST or a margin that you estimate yourself.</li>
         <li><strong>Cards, table and heat map.</strong> The same list in three layouts. The table sorts by any column. The heat map colours the change over a day, week, month or year.</li>
-        <li><strong>Charts.</strong> Candles or a line, from one month to the full history, in dollars or in landed rupees. Compare draws a second commodity as a percentage change from the same start date.</li>
+        <li><strong>Charts.</strong> Eleven styles, including candles, area, Heikin Ashi, Renko and Kagi, from one month to the full history, in dollars or in landed rupees. Log gives equal percentage moves equal height. Expand fills the window.</li>
+        <li><strong>Drawing.</strong> Choose Draw for trend lines, levels, channels, Fibonacci levels, a ruler and notes. Drawings are saved in your browser, separately for the dollar and rupee chart.</li>
+        <li><strong>Compare.</strong> Draws a second commodity as a percentage change from the same start date.</li>
         <li><strong>Price alerts.</strong> Set a landed price and the tracker tells you when it is reached. Alerts are stored on your device and are checked only while the page is open.</li>
         <li><strong>Download and share.</strong> Save the current list as CSV, save a price as an image, or share a link that opens the same view.</li>
         <li><strong>Keyboard.</strong> <code>/</code> searches, <code>Esc</code> closes, and the left and right arrows move between commodities.</li>
@@ -225,7 +227,7 @@
         <li><strong>Daily settlements.</strong> LNG (JKM), iron ore, palm oil and urea have no free intraday price. The tracker shows the last daily settlement and its date, and leaves the price blank if that is more than 10 days old.</li>
         <li><strong>Contract changes.</strong> When a futures contract rolls to the next month the price can jump without any real move. The tracker then hides the day change.</li>
         <li><strong>Third-party availability.</strong> Free APIs (gold-api.com, open.er-api.com, Yahoo Finance) can be slow, blocked or rate-limited, and the data branch depends on GitHub. A commodity may show "No data" for a while.</li>
-        <li><strong>Charts.</strong> Charts are available only for commodities with a futures symbol. Indicative commodities have no chart. In rupees, each day uses its own USD/INR rate but today’s duty, so past duty changes are not reflected.</li>
+        <li><strong>Charts.</strong> Charts are available only for commodities with a futures symbol. Indicative commodities have no chart. Heikin Ashi candles are averages, not traded prices. Renko, line break, Kagi and point and figure charts follow price moves, so their time axis is not even. In rupees, each day uses its own USD/INR rate but today’s duty, so past duty changes are not reflected.</li>
         <li><strong>Duty only.</strong> The landed price includes customs duty only. It excludes GST, freight, insurance, port and handling charges, local premiums, quality differences and dealer margins.</li>
         <li><strong>Duty accuracy.</strong> Duty rates are entered manually and may lag official changes. Needs verification before any decision.</li>
         <li><strong>Steel.</strong> HRC=F is a US domestic price and is normally much higher than global or Indian ex-mill levels.</li>

@@ -653,6 +653,7 @@ function closeSheet(opts = {}) {
   if (!isSheetOpen()) return;
   chart.token++;
   modal.classList.remove('open');
+  setExpanded(false); chart.draw = false;
   lockScroll(false);
   $('chart-sheet').style.transform = '';
   clearTimeout(closeTimer);
@@ -692,8 +693,21 @@ function initSheetDrag() {
   grab.addEventListener('pointercancel', end);
 }
 
-// ── CHART (TradingView Lightweight Charts) ──
-const chart = { api: null, main: null, observer: null, token: 0, range: '1y', type: 'candles', ccy: 'usd', compare: '' };
+// ── CHART (Chartist Lite, self-hosted in vendor/) ──
+const chart = { api: null, main: null, tools: null, token: 0, range: '1y', type: store.get('cpt_chart_type') || 'candles', ccy: 'usd', compare: '', log: false, draw: false, flat: false };
+if (![...$('chart-type').options].some(o => o.value === chart.type)) chart.type = 'candles';
+
+// The library is fetched when a chart is first opened, so the dashboard itself stays light.
+const vendorLoads = {};
+function vendor(name) {
+  return vendorLoads[name] ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = `vendor/${name}.iife.min.js`;
+    s.onload = resolve;
+    s.onerror = () => { delete vendorLoads[name]; s.remove(); reject(new Error(`${name} did not load`)); };
+    document.head.appendChild(s);
+  });
+}
 const RANGE_DAYS = { '1mo': 31, '3mo': 92, '6mo': 183, '1y': 366, '5y': 1827, '10y': 3653, max: 36500 };
 const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 // The charting library needs plain rgb(); the browser resolves hsl() and custom properties for us.
@@ -703,19 +717,23 @@ function resolveColor(color, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha ?? a})`;
 }
 
-function chartOptions() {
+function chartOptions(ariaLabel, priceFormatter) {
+  const c = v => resolveColor(`var(--${v})`), dark = currentTheme() === 'dark';
   return {
-    localization: { locale: 'en-IN', dateFormat: 'dd MMM yyyy' },
-    layout: { background: { type: 'solid', color: 'transparent' }, textColor: resolveColor('var(--t4)'), fontFamily: cssVar('--font-body'), fontSize: 11 },
-    grid: { vertLines: { visible: false }, horzLines: { color: resolveColor('var(--grid)') } },
-    crosshair: { mode: 0, vertLine: { color: resolveColor('var(--t4)', 0.7), width: 1, style: 3, labelBackgroundColor: resolveColor('var(--chip)') }, horzLine: { color: resolveColor('var(--t4)', 0.7), width: 1, style: 3, labelBackgroundColor: resolveColor('var(--chip)') } },
-    rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.22 } },
-    timeScale: { borderVisible: false, timeVisible: false, rightOffset: 2 },
+    theme: dark ? 'dark' : 'light', ariaLabel, fontFamily: cssVar('--font-body'), fontSize: 12,
+    colors: {
+      background: c('surface'), text: c('t4'), mutedText: c('t4'), grid: c('grid'), crosshair: resolveColor('var(--t4)', 0.7),
+      tagBackground: c('chip'), tagText: '#FFFFFF', up: c('up'), down: c('down'), upText: c('green-t'), downText: c('red-t'), line: c('accent'), focusRing: c('accent'),
+    },
+    legend: { visible: false }, // the page has its own readout above the chart
+    localization: { priceFormatter },
+    rightPriceScale: { scaleMargins: { top: 0.08, bottom: 0.2 }, mode: chart.log && !chart.compare ? 'log' : 'linear' },
+    timeScale: { rightOffset: 2 },
   };
 }
 
 function destroyChart() {
-  if (chart.observer) { chart.observer.disconnect(); chart.observer = null; }
+  if (chart.tools) { chart.tools.destroy(); chart.tools = null; }
   if (chart.api) { chart.api.remove(); chart.api = null; }
   chart.main = null;
 }
@@ -769,15 +787,25 @@ async function toRupees(key, bars) {
 
 const precisionFor = v => (Math.abs(v) >= 1000 ? 0 : Math.abs(v) >= 2 ? 2 : 4);
 
+// Contracts with one settlement a day have no open, high or low to draw.
+const NEEDS_OHLC = new Set(['candles', 'hollow', 'bars', 'heikinAshi']);
+const shownType = () => (chart.flat && NEEDS_OHLC.has(chart.type) ? 'area' : chart.type);
+
 function syncChartControls() {
   const set = (id, attr, value, disabled) => document.querySelectorAll(`#${id} .seg-btn`).forEach(b => {
     const on = b.dataset[attr] === value;
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); b.disabled = !!disabled;
   });
   set('chart-timeframes', 'range', chart.range);
-  set('chart-type', 'type', chart.flat ? 'area' : chart.type, chart.compare || chart.flat);
+  const type = $('chart-type');
+  type.disabled = !!chart.compare;
+  [...type.options].forEach(o => { o.disabled = chart.flat && NEEDS_OHLC.has(o.value); });
+  type.value = shownType();
   set('chart-ccy', 'ccy', chart.ccy, chart.compare || (sheetKey && COMMODITIES[sheetKey].noLanded));
-  ['chart-timeframes', 'chart-type', 'chart-ccy'].forEach(id => layoutSegmented($(id)));
+  const press = (id, on, off) => { $(id).setAttribute('aria-pressed', String(on)); $(id).disabled = !!off; };
+  press('chart-log', chart.log && !chart.compare, chart.compare);
+  press('chart-draw', chart.draw && !chart.compare, chart.compare);
+  ['chart-timeframes', 'chart-ccy'].forEach(id => layoutSegmented($(id)));
 }
 
 async function renderChart() {
@@ -785,7 +813,9 @@ async function renderChart() {
   const box = $('chart-container'), readout = $('chart-readout');
   const say = msg => { destroyChart(); box.innerHTML = `<div class="chart-loading" role="status">${msg}</div>`; readout.textContent = ''; $('chart-data-range').textContent = ''; $('chart-source').textContent = ''; };
   if (!chart.api) say('Loading chart…');
-  if (typeof LightweightCharts === 'undefined') { say('The charting library could not be loaded. Reload the page to try again.'); return; }
+  try { await Promise.all([vendor('chartist-lite'), vendor('chartist-lite-transforms')]); }
+  catch (e) { if (token === chart.token) say('The charting library could not be loaded. Check your connection, then pick a range to try again.'); return; }
+  if (token !== chart.token || sheetKey !== key) return;
 
   const other = chart.compare || null;
   const [a, b] = await Promise.all([chartBody(COMMODITIES[key].yahooSymbol), other ? chartBody(COMMODITIES[other].yahooSymbol) : null]);
@@ -802,59 +832,78 @@ async function renderChart() {
     note = r.ownFx ? 'Landed price at each day’s USD/INR and today’s duty.' : 'Landed price at today’s USD/INR and today’s duty.';
   }
 
+  let second = null;
+  if (other) {
+    second = b.body ? barsFor(b.body, chart.range) : [];
+    const start = second.length ? Math.max(bars[0].time, second[0].time) : 0;
+    bars = bars.filter(x => x.time >= start); second = second.filter(x => x.time >= start);
+    if (bars.length < 2 || second.length < 2) { say(`${escapeHtml(COMMODITIES[other].name)} has no history to compare for this range.`); return; }
+  }
+  chart.flat = !other && bars.filter(x => x.high === x.low).length > bars.length / 2;
+  syncChartControls();
+
   destroyChart();
   box.innerHTML = '';
-  if (other) { chart.flat = false; syncChartControls(); }
-  const api = chart.api = LightweightCharts.createChart(box, { ...chartOptions(), width: box.clientWidth, height: box.clientHeight });
-  const up = resolveColor('var(--up)'), down = resolveColor('var(--down)');
+  const name = COMMODITIES[key].name;
   const line = resolveColor(COMMODITIES[key].accentColor);
   const p = precisionFor(bars[bars.length - 1].close);
   const money = v => (rupees ? fmtINR(v, Math.min(p, 2)) : fmtUSD(v, p || 2));
   const day = t => new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const iso = t => new Date(t * 1000).toISOString().slice(0, 10); // bars are dates, not instants
+  const axisText = other ? v => `${signed(v, 1)}%` : v => v.toLocaleString(rupees ? 'en-IN' : 'en-US', { minimumFractionDigits: p, maximumFractionDigits: p });
+  const label = other ? `${name} and ${COMMODITIES[other].name}, percentage change` : `${name}, ${rupees ? 'landed price in rupees' : 'international price in dollars'}`;
+  const api = chart.api = ChartistLite.createChart(box, chartOptions(label, axisText));
+  const priceFormat = other ? { precision: 1, minMove: 0.1 } : { precision: p, minMove: 10 ** -p };
   let show;
 
   if (other) {
-    let second = b.body ? barsFor(b.body, chart.range) : [];
-    const start = second.length ? Math.max(bars[0].time, second[0].time) : 0;
-    bars = bars.filter(x => x.time >= start); second = second.filter(x => x.time >= start);
-    if (bars.length < 2 || second.length < 2) { say(`${escapeHtml(COMMODITIES[other].name)} has no history to compare for this range.`); return; }
-    const pct = list => list.map(x => ({ time: x.time, value: (x.close / list[0].close - 1) * 100 }));
-    const fmt = { type: 'custom', formatter: v => `${signed(v, 1)}%`, minMove: 0.1 };
-    api.priceScale('right').applyOptions({ scaleMargins: { top: 0.08, bottom: 0.08 } });
-    chart.main = api.addLineSeries({ color: line, lineWidth: 2, priceFormat: fmt, priceLineVisible: false });
-    const alt = api.addLineSeries({ color: resolveColor('var(--t3)'), lineWidth: 2, lineStyle: 0, priceFormat: fmt, priceLineVisible: false });
+    const pct = list => list.map(x => ({ time: iso(x.time), value: (x.close / list[0].close - 1) * 100 }));
     const da = pct(bars), db = pct(second);
-    chart.main.setData(da); alt.setData(db);
+    const alt = api.addSeries(ChartistLite.LineSeries, { color: resolveColor('var(--t3)'), lineWidth: 2, priceFormat, priceLineVisible: false, title: COMMODITIES[other].name });
+    chart.main = api.addSeries(ChartistLite.LineSeries, { color: line, lineWidth: 2, priceFormat, priceLineVisible: false, title: name });
+    alt.setData(db); chart.main.setData(da);
+    ChartistLite.createPriceLine(chart.main, { price: 0, color: resolveColor('var(--t4)', 0.7), lineStyle: 'dashed', axisLabelVisible: false });
     show = param => {
       const x = param?.seriesData?.get(chart.main)?.value ?? da[da.length - 1].value, y = param?.seriesData?.get(alt)?.value ?? db[db.length - 1].value;
-      readout.innerHTML = `<span><i style="background:${line}"></i>${escapeHtml(COMMODITIES[key].name)} <b>${pctText(x)}</b></span><span><i style="background:var(--t3)"></i>${escapeHtml(COMMODITIES[other].name)} <b>${pctText(y)}</b></span>`;
+      readout.innerHTML = `<span><i style="background:${line}"></i>${escapeHtml(name)} <b>${pctText(x)}</b></span><span><i style="background:var(--t3)"></i>${escapeHtml(COMMODITIES[other].name)} <b>${pctText(y)}</b></span>`;
     };
     note = 'Change from the first date, in dollars.';
   } else {
-    const priceFormat = { type: 'custom', minMove: 10 ** -p, formatter: v => v.toLocaleString(rupees ? 'en-IN' : 'en-US', { minimumFractionDigits: p, maximumFractionDigits: p }) };
-    // Settlement-only contracts have one price a day, which candles would draw as dots.
-    const flat = bars.filter(x => x.high === x.low).length > bars.length / 2;
-    chart.flat = flat;
-    syncChartControls();
-    if (chart.type === 'area' || flat) {
-      chart.main = api.addAreaSeries({ lineColor: line, topColor: resolveColor(COMMODITIES[key].accentColor, 0.28), bottomColor: resolveColor(COMMODITIES[key].accentColor, 0), lineWidth: 2, priceFormat });
-      chart.main.setData(bars.map(x => ({ time: x.time, value: x.close })));
-    } else {
-      chart.main = api.addCandlestickSeries({ upColor: up, downColor: down, borderVisible: false, wickUpColor: up, wickDownColor: down, priceFormat });
-      chart.main.setData(bars);
-    }
-    if (bars.some(x => x.volume > 0)) {
-      const vol = api.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: '', lastValueVisible: false, priceLineVisible: false });
-      vol.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+    const type = shownType();
+    const look = {
+      line: { color: line, lineWidth: 2 },
+      area: { lineColor: line, lineWidth: 2, topColor: resolveColor(COMMODITIES[key].accentColor, 0.28), bottomColor: resolveColor(COMMODITIES[key].accentColor, 0) },
+      baseline: { lineWidth: 2 },
+    }[type];
+    const made = ChartistLiteTransforms.applyChartType(type, bars.map(x => ({ ...x, time: iso(x.time) })), { series: { ...look, title: name, priceFormat } });
+    const byPrice = !!ChartistLiteTransforms.chartType(type).irregularTime;
+    if (made.data.length < 2) { say('The price has not moved enough in this range for this chart style. Try a longer range or another style.'); return; }
+    // Volume goes in first so that prices are drawn over it. Bricks and boxes span several days, so they have none.
+    if (!byPrice && bars.some(x => x.volume > 0)) {
       const vu = resolveColor('var(--up)', 0.3), vd = resolveColor('var(--down)', 0.3);
-      vol.setData(bars.map(x => ({ time: x.time, value: x.volume, color: x.close >= x.open ? vu : vd })));
+      const vol = api.addSeries(ChartistLite.HistogramSeries, { priceScaleId: 'volume', lastValueVisible: false, priceLineVisible: false });
+      vol.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+      vol.setData(bars.map(x => ({ time: iso(x.time), value: x.volume, color: x.close >= x.open ? vu : vd })));
     }
-    const at = new Map(bars.map((x, i) => [x.time, i]));
+    chart.main = api.addSeries(made.definition, made.options);
+    chart.main.setData(made.data);
+    const at = new Map(bars.map((x, i) => [iso(x.time), i]));
     show = param => {
       const i = param && at.has(param.time) ? at.get(param.time) : bars.length - 1;
-      const x = bars[i], ohlc = flat ? '' : `<span>O <b>${money(x.open)}</b></span><span>H <b>${money(x.high)}</b></span><span>L <b>${money(x.low)}</b></span>`, move = i ? (x.close / bars[i - 1].close - 1) * 100 : null;
-      readout.innerHTML = `<span>${day(x.time)}</span>${ohlc}<span>${flat ? 'Settled' : 'C'} <b>${money(x.close)}</b></span><span class="${dirClass(move)}">${pctText(move)}</span>`;
+      const x = bars[i], move = i ? (x.close / bars[i - 1].close - 1) * 100 : null;
+      const ohlc = chart.flat ? '' : `<span>O <b>${money(x.open)}</b></span><span>H <b>${money(x.high)}</b></span><span>L <b>${money(x.low)}</b></span>`;
+      readout.innerHTML = `<span>${day(x.time)}</span>${ohlc}<span>${chart.flat ? 'Settled' : 'C'} <b>${money(x.close)}</b></span><span class="${dirClass(move)}">${pctText(move)}</span>`;
     };
+    const size = made.info?.brick ?? made.info?.box;
+    const about = {
+      baseline: 'Green is above the first price in this range and red is below it.',
+      heikinAshi: 'Heikin Ashi candles are averages, not traded prices.',
+      renko: `Each brick is a move of ${isNum(size) ? money(size) : 'a fixed size'}. Time is not evenly spaced.`,
+      lineBreak: 'A new line forms only when the close passes the last three lines. Time is not evenly spaced.',
+      kagi: 'The line turns after a 4% reversal. Time is not evenly spaced.',
+      pointFigure: `Each box is ${isNum(size) ? money(size) : 'a fixed move'}, with a 3-box reversal. Time is not evenly spaced.`,
+    }[type];
+    if (about) note = `${about}${note ? ' ' + note : ''}`;
   }
   show();
   api.subscribeCrosshairMove(show);
@@ -862,9 +911,41 @@ async function renderChart() {
   if (!reduceMotion()) box.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 700, easing: EASE_OUT });
 
   $('chart-data-range').textContent = `${note ? note + ' ' : ''}${day(bars[0].time)} to ${day(bars[bars.length - 1].time)}${a.stale ? ', saved copy' : ''}.`;
-  $('chart-source').textContent = 'Data: Yahoo Finance. Chart: TradingView Lightweight Charts™.';
-  chart.observer = new ResizeObserver(() => { if (chart.api && box.clientWidth) chart.api.applyOptions({ width: box.clientWidth, height: box.clientHeight }); });
-  chart.observer.observe(box);
+  $('chart-source').textContent = 'Data: Yahoo Finance. Chart: Chartist Lite.';
+  attachDrawings();
+}
+
+// ── DRAWINGS (saved on this device, separately for dollars and rupees) ──
+async function attachDrawings() {
+  const rail = $('chart-rail'), api = chart.api, id = `cpt_draw_${sheetKey}_${chart.ccy}`;
+  const on = chart.draw && !chart.compare;
+  if (chart.tools) { chart.tools.destroy(); chart.tools = null; }
+  rail.replaceChildren(); rail.hidden = !on;
+  if (!api || chart.compare || !(on || store.get(id))) return;
+  try { await vendor('chartist-lite-drawings'); }
+  catch (e) { chart.draw = false; rail.hidden = true; syncChartControls(); showToast('The drawing tools could not be loaded'); return; }
+  if (chart.api !== api || on !== (chart.draw && !chart.compare)) return; // the chart changed while the tools were loading
+  const row = matchMedia('(max-width: 1023px)').matches;
+  chart.tools = ChartistLiteDrawings.createDrawingTools(api, chart.main, {
+    toolbar: on ? { container: rail, variant: row ? 'bar' : 'rail' } : false,
+    tools: ChartistLiteDrawings.BASIC_TOOLS.filter(t => t.group !== 'positions'),
+    shortcuts: on,
+    persist: { key: id, storage: { getItem: k => store.get(k), setItem: (k, v) => store.set(k, v) } },
+  });
+}
+
+// The plot changes size with the rail and in the expanded view: if every bar was in view, keep it so.
+function keepFitted(change) {
+  const api = chart.api, view = api && api.timeScale().getVisibleLogicalRange();
+  change();
+  if (view && view.from <= 1) requestAnimationFrame(() => requestAnimationFrame(() => { if (chart.api === api) api.timeScale().fitContent(); }));
+}
+
+function setExpanded(on) {
+  if (on === $('chart-sheet').classList.contains('expanded')) return;
+  keepFitted(() => $('chart-sheet').classList.toggle('expanded', on));
+  const b = $('chart-expand');
+  b.setAttribute('aria-pressed', String(on));
 }
 
 // ── THEME ──
@@ -1172,10 +1253,12 @@ document.addEventListener('keydown', e => {
   const t = e.target, editing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (isSheetOpen()) {
-    if (e.key === 'Escape') { e.preventDefault(); closeSheet(); }
-    else if (!editing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepSheet(e.key === 'ArrowLeft' ? -1 : 1); }
+    const inChart = t && t.closest && t.closest('#chart-stage'); // the chart has its own arrow and Escape keys
+    if (e.defaultPrevented) return;
+    if (e.key === 'Escape') { e.preventDefault(); if ($('chart-sheet').classList.contains('expanded')) setExpanded(false); else closeSheet(); }
+    else if (!editing && !inChart && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); stepSheet(e.key === 'ArrowLeft' ? -1 : 1); }
     else if (e.key === 'Tab') {
-      const f = [...$('chart-sheet').querySelectorAll('button, [href], input, select, summary')].filter(el => !el.disabled && el.offsetParent !== null);
+      const f = [...$('chart-sheet').querySelectorAll('button, [href], input, select, summary, [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
       const edge = e.shiftKey ? f[0] : f[f.length - 1];
       if (document.activeElement === edge || !$('chart-sheet').contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
     }
@@ -1234,7 +1317,10 @@ function bindEvents() {
   on('chart-modal', 'click', e => { if (e.target === e.currentTarget) closeSheet(); });
   const redraw = patch => { Object.assign(chart, patch); syncChartControls(); renderChart(); };
   segment('chart-timeframes', 'range', range => redraw({ range }));
-  segment('chart-type', 'type', type => redraw({ type }));
+  on('chart-type', 'change', e => { store.set('cpt_chart_type', e.target.value); redraw({ type: e.target.value }); });
+  on('chart-log', 'click', () => redraw({ log: !chart.log }));
+  on('chart-draw', 'click', () => { chart.draw = !chart.draw; syncChartControls(); keepFitted(attachDrawings); });
+  on('chart-expand', 'click', () => setExpanded(!$('chart-sheet').classList.contains('expanded')));
   segment('chart-ccy', 'ccy', ccy => redraw({ ccy }));
   on('chart-compare', 'change', e => redraw({ compare: e.target.value }));
   on('alert-form', 'submit', e => {

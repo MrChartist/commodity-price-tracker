@@ -1,8 +1,8 @@
 /* Service worker: app shell cache, network-first so a new release is never mixed with old files. Live data is never cached. */
-const VERSION = 'v7';
+const VERSION = 'v8';
 const CACHE = 'cpt-' + VERSION;
 // Relative URLs resolve against this file, so the same code works at / or at a sub-path such as /commodity-price-tracker/.
-const SHELL = ['./', 'index.html', 'docs.html', 'about.html', 'vendor/lightweight-charts.standalone.production.js', 'style.css', 'config.js', 'history.js', 'app.js', 'motion.js', 'ui.js', 'pages.js', 'pwa-register.js', 'favicon.svg', 'favicon.ico', 'manifest.webmanifest',
+const SHELL = ['./', 'index.html', 'docs.html', 'about.html', 'vendor/chartist-lite.iife.min.js', 'vendor/chartist-lite-transforms.iife.min.js', 'vendor/chartist-lite-drawings.iife.min.js', 'style.css', 'config.js', 'history.js', 'app.js', 'motion.js', 'ui.js', 'pages.js', 'pwa-register.js', 'favicon.svg', 'favicon.ico', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 // Cross-origin static assets safe to cache (fonts). Everything else cross-origin (spot, FX and the raw.githubusercontent.com price snapshot) is network-only.
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

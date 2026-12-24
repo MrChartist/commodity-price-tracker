@@ -46,7 +46,7 @@ The fixed levy applies only to petrol and diesel. Each card shows one headline r
 | **Duty aware** | BCD, AIDC and SWS per commodity, including date-based changes (for example cotton) |
 | **Volume and open interest** | Latest and previous session volume, weekly open interest with week-on-week change, and managed-money net positioning (CFTC), with a volume histogram on every chart |
 | **Honest status** | Every price is labelled Live, Cached, Stale or Indicative, with its real age |
-| **Charts** | Candles or a line from 1 month to the full available range, in dollars or landed rupees, with a second commodity to compare |
+| **Charts** | Eleven styles from candles to Renko and Kagi, from 1 month to the full available range, in dollars or landed rupees, with a log scale, drawing tools, an expanded view and a second commodity to compare |
 | **Three layouts** | Cards with 3-month lines, a sortable table with 52-week ranges, and a heat map by day, week, month or year |
 | **Watchlist, alerts and export** | Star commodities, set a landed-price alert (checked while the page is open), download CSV, save a price as an image, link straight to any view |
 | **Works offline** | Installable as an app; shows the last known prices when you are offline |
@@ -75,6 +75,14 @@ The same list has three layouts. Cards carry a 3-month line. The table sorts by 
 Opening a commodity shows the chart beside the calculation, performance, volume and open interest, price alerts and sharing.
 
 <img src="assets/screenshots/chart.png" alt="Brent crude candle chart with the price breakdown beside it" width="100%">
+
+Charts use [Chartist Lite](https://github.com/MrChartist/Lite_Charts), Mr. Chartist's own open-source library. Choose **Draw** for trend lines, levels, channels, Fibonacci levels, a ruler and notes. Drawings stay on your device, separately for the dollar and rupee chart.
+
+<img src="assets/screenshots/chart-draw.png" alt="Brent crude chart with a trend line, a marked range and the drawing tools" width="100%">
+
+Renko, line break, Kagi and point and figure charts follow price moves instead of days, so their time axis is not even.
+
+<img src="assets/screenshots/chart-renko.png" alt="Gold as a Renko chart, one brick for every fixed price move" width="100%">
 
 Charts can be drawn in landed rupees. Each day uses its own USD/INR rate and today's duty.
 
@@ -239,7 +247,7 @@ pages.js          Theme, contents, duty filter and glossary search on the docs, 
 style.css         Design system (light and dark), shared by all pages
 config.js         Where live data is read from
 sw.js             Offline support
-vendor/           Self-hosted charting library with its licence and notice
+vendor/           Chartist Lite (charts), self-hosted with its licence and notice
 scripts/          Data fetchers, publisher and local dev server (Node, no packages)
 .github/workflows Price updates, chart updates, site deploy
 assets/ · brand/ · icons/   Screenshots, Mr. Chartist logo, app icons
@@ -260,7 +268,7 @@ Good first contributions: a corrected duty rate with its source, a free live fee
 
 ## Credits
 
-Data: [CFTC](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm), [Yahoo Finance](https://finance.yahoo.com), [gold-api.com](https://gold-api.com), [ExchangeRate-API](https://www.exchangerate-api.com). Charts: [TradingView Lightweight Charts](https://github.com/tradingview/lightweight-charts) (Apache-2.0), self-hosted in `vendor/`.
+Data: [CFTC](https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm), [Yahoo Finance](https://finance.yahoo.com), [gold-api.com](https://gold-api.com), [ExchangeRate-API](https://www.exchangerate-api.com). Charts: [Chartist Lite](https://github.com/MrChartist/Lite_Charts) (Apache-2.0), self-hosted in `vendor/`.
 
 Built by [**@MrChartist**](https://mrchartist.com) · [Twitter](https://twitter.com/mr_chartist) · [GitHub](https://github.com/MrChartist) · [Buy me a coffee](https://buymeacoffee.com/mrchartist)
 

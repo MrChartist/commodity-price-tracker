@@ -162,7 +162,6 @@
  ]
 }
 </script>
-<script src="vendor/lightweight-charts.standalone.production.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#commodity-grid">Skip to prices</a>
@@ -339,10 +338,25 @@
             <button type="button" class="seg-btn" data-range="10y" aria-pressed="false">10Y</button>
             <button type="button" class="seg-btn" data-range="max" aria-pressed="false">Max</button>
           </div>
-          <div class="segmented" id="chart-type" role="group" aria-label="Chart style">
-            <span class="seg-thumb" aria-hidden="true"></span>
-            <button type="button" class="seg-btn active" data-type="candles" aria-pressed="true">Candles</button>
-            <button type="button" class="seg-btn" data-type="area" aria-pressed="false">Line</button>
+          <div class="select-wrap" id="chart-type-wrap">
+            <label class="sr-only" for="chart-type">Chart style</label>
+            <select id="chart-type">
+              <optgroup label="Every bar">
+                <option value="candles">Candles</option>
+                <option value="hollow">Hollow candles</option>
+                <option value="bars">Bars</option>
+                <option value="line">Line</option>
+                <option value="area">Area</option>
+                <option value="baseline">Above / below start</option>
+              </optgroup>
+              <optgroup label="Smoothed or by price move">
+                <option value="heikinAshi">Heikin Ashi</option>
+                <option value="renko">Renko</option>
+                <option value="lineBreak">Line break</option>
+                <option value="kagi">Kagi</option>
+                <option value="pointFigure">Point and figure</option>
+              </optgroup>
+            </select>
           </div>
           <div class="segmented" id="chart-ccy" role="group" aria-label="Chart currency">
             <span class="seg-thumb" aria-hidden="true"></span>
@@ -353,9 +367,14 @@
             <label class="sr-only" for="chart-compare">Compare with</label>
             <select id="chart-compare"></select>
           </div>
+          <div class="tool-set">
+            <button type="button" class="tool-btn" id="chart-log" aria-pressed="false" title="Equal percentage moves take equal height">Log</button>
+            <button type="button" class="tool-btn" id="chart-draw" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg>Draw</button>
+            <button type="button" class="tool-btn icon-only" id="chart-expand" aria-pressed="false" aria-label="Expand chart" title="Expand chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+          </div>
         </div>
         <div class="chart-readout" id="chart-readout" aria-hidden="true"></div>
-        <div class="chart-container" id="chart-container"></div>
+        <div class="chart-stage" id="chart-stage"><div class="chart-rail" id="chart-rail" hidden></div><div class="chart-container" id="chart-container"></div></div>
         <p class="chart-foot"><span id="chart-data-range"></span> <span id="chart-source"></span></p>
       </section>
       <div class="sheet-rail">
