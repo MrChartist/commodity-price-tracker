@@ -586,7 +586,9 @@ function sourceLine(key) {
 
 function renderSheetLive() {
   if (!sheetKey) return;
-  const c = COMMODITIES[sheetKey];
+  const c = COMMODITIES[sheetKey], l = c.noLanded ? null : calcIndiaLanded(sheetKey), p = state.prices[sheetKey];
+  // On a phone the chart comes before the breakdown, so the headline price sits in the header.
+  $('sheet-price').innerHTML = l ? `<b>${inr(l.perUnit)}</b> <small>/${escapeHtml(c.indiaUnit)}</small>` : p ? `<b>${fmtUSD(p.price)}</b> <small>/${escapeHtml(c.intlUnit)}</small>` : '';
   $('sheet-live').innerHTML = `<section class="rail-sec first"><h3>How the price is built <span>${changeHtml(sheetKey)}</span></h3>${ledgerHtml(sheetKey)}
       <p class="fine">${escapeHtml(sourceLine(sheetKey))}</p>${c.note ? `<p class="fine">${escapeHtml(c.note)}</p>` : ''}</section>
     ${unitRowsHtml(sheetKey)}
@@ -641,7 +643,7 @@ function openSheet(key, opts = {}) {
     modal.classList.add('open');
     expandFrom(sheet, opts.trigger && opts.trigger.closest('[data-commodity]'));
     lockScroll(true);
-    $('chart-close').focus({ preventScroll: true });
+    sheet.focus({ preventScroll: true });
   }
   if (!opts.fromUrl) { if (wasOpen) urlWrite('replace'); else { urlWrite('push'); sheetPushed = true; } }
   layoutAllSegmented();
@@ -694,7 +696,9 @@ function initSheetDrag() {
 }
 
 // ── CHART (Chartist Lite, self-hosted in vendor/) ──
-const chart = { api: null, main: null, tools: null, token: 0, range: '1y', type: store.get('cpt_chart_type') || 'candles', ccy: 'usd', compare: '', log: false, draw: false, flat: false };
+const chart = { api: null, main: null, tools: null, token: 0, range: '', type: store.get('cpt_chart_type') || 'candles', ccy: 'usd', compare: '', log: false, draw: false, flat: false };
+// A phone has room for about six months of readable candles; wider screens start with a year.
+chart.range = document.querySelector(`#chart-timeframes [data-range="${CSS.escape(store.get('cpt_chart_range') || '')}"]`)?.dataset.range || (matchMedia('(max-width: 520px)').matches ? '6mo' : '1y');
 if (![...$('chart-type').options].some(o => o.value === chart.type)) chart.type = 'candles';
 
 // The library is fetched when a chart is first opened, so the dashboard itself stays light.
@@ -844,6 +848,7 @@ async function renderChart() {
 
   destroyChart();
   box.innerHTML = '';
+  $('chart-rail').hidden = !chart.draw || !!other; // settle the width before the chart fits itself to it
   const name = COMMODITIES[key].name;
   const line = resolveColor(COMMODITIES[key].accentColor);
   const p = precisionFor(bars[bars.length - 1].close);
@@ -865,7 +870,7 @@ async function renderChart() {
     ChartistLite.createPriceLine(chart.main, { price: 0, color: resolveColor('var(--t4)', 0.7), lineStyle: 'dashed', axisLabelVisible: false });
     show = param => {
       const x = param?.seriesData?.get(chart.main)?.value ?? da[da.length - 1].value, y = param?.seriesData?.get(alt)?.value ?? db[db.length - 1].value;
-      readout.innerHTML = `<span><i style="background:${line}"></i>${escapeHtml(name)} <b>${pctText(x)}</b></span><span><i style="background:var(--t3)"></i>${escapeHtml(COMMODITIES[other].name)} <b>${pctText(y)}</b></span>`;
+      readout.innerHTML = `<span class="ro-pair"><i style="background:${line}"></i>${escapeHtml(name)} <b>${pctText(x)}</b></span><span class="ro-pair"><i style="background:var(--t3)"></i>${escapeHtml(COMMODITIES[other].name)} <b>${pctText(y)}</b></span>`;
     };
     note = 'Change from the first date, in dollars.';
   } else {
@@ -892,7 +897,7 @@ async function renderChart() {
       const i = param && at.has(param.time) ? at.get(param.time) : bars.length - 1;
       const x = bars[i], move = i ? (x.close / bars[i - 1].close - 1) * 100 : null;
       const ohlc = chart.flat ? '' : `<span>O <b>${money(x.open)}</b></span><span>H <b>${money(x.high)}</b></span><span>L <b>${money(x.low)}</b></span>`;
-      readout.innerHTML = `<span>${day(x.time)}</span>${ohlc}<span>${chart.flat ? 'Settled' : 'C'} <b>${money(x.close)}</b></span><span class="${dirClass(move)}">${pctText(move)}</span>`;
+      readout.innerHTML = `<div class="ro-main"><b>${money(x.close)}</b><span class="${dirClass(move)}">${pctText(move)}</span></div><div class="ro-sub"><span>${day(x.time)}${chart.flat ? ', settled' : ''}</span>${ohlc}</div>`;
     };
     const size = made.info?.brick ?? made.info?.box;
     const about = {
@@ -910,7 +915,8 @@ async function renderChart() {
   api.timeScale().fitContent();
   if (!reduceMotion()) box.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 700, easing: EASE_OUT });
 
-  $('chart-data-range').textContent = `${note ? note + ' ' : ''}${day(bars[0].time)} to ${day(bars[bars.length - 1].time)}${a.stale ? ', saved copy' : ''}.`;
+  const venue = COMMODITIES[key].exchange && !rupees && !other ? `${COMMODITIES[key].exchange} futures. ` : '';
+  $('chart-data-range').textContent = `${venue}${note ? note + ' ' : ''}${day(bars[0].time)} to ${day(bars[bars.length - 1].time)}${a.stale ? ', saved copy' : ''}.`;
   $('chart-source').textContent = 'Data: Yahoo Finance. Chart: Chartist Lite.';
   attachDrawings();
 }
@@ -1260,7 +1266,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'Tab') {
       const f = [...$('chart-sheet').querySelectorAll('button, [href], input, select, summary, [tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
       const edge = e.shiftKey ? f[0] : f[f.length - 1];
-      if (document.activeElement === edge || !$('chart-sheet').contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
+      if (document.activeElement === edge || document.activeElement === $('chart-sheet') || !$('chart-sheet').contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus(); }
     }
     return;
   }
@@ -1316,7 +1322,7 @@ function bindEvents() {
   on('sheet-next', 'click', () => stepSheet(1));
   on('chart-modal', 'click', e => { if (e.target === e.currentTarget) closeSheet(); });
   const redraw = patch => { Object.assign(chart, patch); syncChartControls(); renderChart(); };
-  segment('chart-timeframes', 'range', range => redraw({ range }));
+  segment('chart-timeframes', 'range', range => { store.set('cpt_chart_range', range); redraw({ range }); });
   on('chart-type', 'change', e => { store.set('cpt_chart_type', e.target.value); redraw({ type: e.target.value }); });
   on('chart-log', 'click', () => redraw({ log: !chart.log }));
   on('chart-draw', 'click', () => { chart.draw = !chart.draw; syncChartControls(); keepFitted(attachDrawings); });
@@ -1328,6 +1334,12 @@ function bindEvents() {
     if (addAlert(sheetKey, parseFloat($('alert-level').value))) { e.target.reset(); renderAlerts(); showToast('Alert set'); }
     else showToast('Enter a price that is different from the current one');
   });
+
+  // Fetch the chart library as soon as a finger or pointer lands on a card, a moment before the click.
+  $('commodity-grid').addEventListener('pointerover', e => {
+    const b = e.target.closest('[data-action="open"]');
+    if (b && COMMODITIES[b.dataset.key]?.yahooSymbol) { vendor('chartist-lite').catch(() => {}); vendor('chartist-lite-transforms').catch(() => {}); }
+  }, { passive: true });
 
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-action]');

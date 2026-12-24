@@ -1,5 +1,5 @@
 /* Service worker: app shell cache, network-first so a new release is never mixed with old files. Live data is never cached. */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'cpt-' + VERSION;
 // Relative URLs resolve against this file, so the same code works at / or at a sub-path such as /commodity-price-tracker/.
 const SHELL = ['./', 'index.html', 'docs.html', 'about.html', 'vendor/chartist-lite.iife.min.js', 'vendor/chartist-lite-transforms.iife.min.js', 'vendor/chartist-lite-drawings.iife.min.js', 'style.css', 'config.js', 'history.js', 'app.js', 'motion.js', 'ui.js', 'pages.js', 'pwa-register.js', 'favicon.svg', 'favicon.ico', 'manifest.webmanifest',

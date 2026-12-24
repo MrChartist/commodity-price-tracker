@@ -11,12 +11,15 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Table and heat map layouts, 3-month lines on cards, 52-week ranges, and week, month, 3-month and year changes.
 - Charts in landed rupees (each day at its own USD/INR rate) and comparison of two commodities.
 - Eleven chart styles, a log scale, drawing tools saved on the device, and an expanded chart view.
+- A demo clip, a phone gallery and a table of risks and limits in the README.
 - Keyboard use of the chart: arrows pan, plus and minus zoom, Enter reads bars one at a time.
 - Price alerts stored on the device and checked while the page is open, CSV download, share as image, and links that keep the view, sort and chart.
 - `sparks.json` on the `data` branch, a small summary of chart history for the dashboard.
 - A longer README with a feature tour, how-to, commodity list, worked example, keyboard shortcuts and link parameters.
 
 ### Changed
+- Commodity page: price and chart tools share one row, so the chart starts higher. Phones show the landed price in the header, start at 6 months, and have a landscape layout for the expanded chart. The range is remembered.
+- Faster on phones: cards off screen are not drawn until needed, the live indicator stops pulsing after a few beats, and the chart library starts loading when a card is touched.
 - Charts now use Chartist Lite instead of TradingView Lightweight Charts. It loads only when a chart is opened.
 - New dashboard design with motion for number changes, re-sorting, opening a commodity and switching theme. All of it is off when the system asks for reduced motion.
 - The docs, about and 404 pages now use the dashboard's header, footer, surfaces and type, with each commodity's colour in the docs tables.

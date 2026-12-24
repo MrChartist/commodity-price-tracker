@@ -145,7 +145,8 @@ ol, ul { list-style: none; }
 
 .status-pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--green-bg); color: var(--green-t); font-size: 12px; font-weight: 700; letter-spacing: 0.02em; white-space: nowrap; }
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
-.status-pill:not(.warn):not(.bad) .status-dot { animation: pulse 2.4s infinite; }
+/* A few beats after the status turns live; an endless pulse would keep the processor awake */
+.status-pill:not(.warn):not(.bad) .status-dot { animation: pulse 2.4s 3; }
 .status-pill.warn { background: var(--orange-bg); color: var(--orange-t); }
 .status-pill.bad { background: var(--red-bg); color: var(--red-t); }
 
@@ -249,6 +250,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
 
 /* ── CARDS ── */
 .view-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 14px; }
+/* Cards that are off screen are not laid out or painted until they are near */
+.view-cards .card { content-visibility: auto; contain-intrinsic-size: auto 230px; }
 .card { position: relative; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-lg); padding: 16px 16px 14px; overflow: hidden; transition: background-color 0.25s; }
 @media (hover: hover) {
   .card:hover { background: color-mix(in oklab, var(--mat) 7%, var(--surface)); }
@@ -367,8 +370,14 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
 .sheet-tools .seg-btn { padding: 0 11px; }
 .sheet-tools .select-wrap select { width: 126px; }
 .sheet-tools #chart-type-wrap select { width: 142px; }
-.chart-readout { display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 20px; margin: 14px 0 4px; font-size: 13px; color: var(--t4); font-variant-numeric: tabular-nums; }
+.chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 14px 12px 6px 0; }
+.chart-readout { min-width: 0; min-height: 46px; font-size: 13px; color: var(--t4); font-variant-numeric: tabular-nums; }
 .chart-readout b { color: var(--t1); font-weight: 600; }
+.ro-main { display: flex; align-items: baseline; gap: 10px; font-size: 14px; }
+.ro-main b { font: 700 22px/1.2 var(--font-display); letter-spacing: -0.02em; }
+.ro-sub { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.ro-pair { display: block; line-height: 1.75; }
+.ro-pair b { font-size: 15px; }
 .chart-readout i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 .chart-readout .up, .chart-readout .down { font-weight: 600; }
 .tool-set { display: flex; gap: 6px; }
@@ -389,6 +398,8 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
 .sheet.expanded { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; }
 .sheet.expanded .sheet-body { grid-template-columns: minmax(0, 1fr); }
 .sheet.expanded .sheet-rail { display: none; }
+.sheet.expanded .chart-stage { min-height: 0; }
+.sheet-price { display: none; }
 .chart-loading { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 14px; color: var(--t3); }
 .chart-foot { font-size: 12px; color: var(--t4); padding: 10px 12px 0 0; }
 .sheet-rail { overflow-y: auto; border-left: 1px solid var(--sep); padding: 0 22px 20px; overscroll-behavior: contain; }
@@ -499,6 +510,10 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   .sheet-grabber { display: block; }
   .sheet-header { padding: 4px 8px 10px 18px; }
   .sheet-chart { padding: 12px 6px 14px 16px; }
+  .sheet:not(.no-chart) .sheet-sub { display: none; }
+  .sheet:not(.no-chart) .sheet-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .sheet-price b { font-weight: 700; font-size: 16px; }
+  .sheet-price small { font-size: 12px; color: var(--t4); }
   .sheet-rail { padding: 0 18px calc(20px + var(--safe-b)); }
 }
 @media (max-width: 520px) {
@@ -506,11 +521,18 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   .sheet-tools #chart-timeframes { flex: 1 1 100%; }
   .sheet-tools #chart-timeframes .seg-btn { padding: 0 4px; }
   .sheet-tools { padding-right: 0; }
-  .sheet-tools .select-wrap { flex: 1 1 40%; min-width: 0; order: 1; }
-  .sheet-tools .select-wrap select, .sheet-tools #chart-type-wrap select { width: 100%; }
-  .sheet-tools #chart-ccy, .tool-set { order: 2; }
-  .tool-set { flex: 1; }
-  .tool-set .tool-btn:not(.icon-only) { flex: 1; }
+  .sheet-tools .select-wrap { flex: 1 1 0; min-width: 0; order: 1; }
+  .sheet-tools .select-wrap select, .sheet-tools #chart-type-wrap select { width: 100%; text-overflow: ellipsis; }
+  .sheet-tools #chart-ccy { order: 2; }
+  /* Price and tools share the first line; date, open, high and low get the full width below */
+  .chart-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; margin: 10px 0 8px; align-items: center; }
+  .chart-readout { display: contents; }
+  .ro-main { grid-area: 1 / 1; }
+  .tool-set { grid-area: 1 / 2; }
+  .ro-sub { grid-area: 2 / 1 / 3 / -1; margin-top: 2px; justify-content: space-between; gap: 0 8px; font-size: 12px; }
+  .ro-pair { grid-column: 1; font-size: 13px; }
+  #chart-draw span { display: none; }
+  #chart-draw { width: 46px; padding: 0; }
   .movers li:nth-child(3) { display: none; }
   /* Gainers and losers sit side by side so that prices start sooner on a phone */
   .pulse { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 20px; padding: 18px 4px 12px; }
@@ -522,6 +544,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   .dt td.c-landed small { white-space: nowrap; }
 }
 @media (max-width: 400px) {
+  .sheet-title { font-size: 19px; }
   .brand-name { max-width: 118px; white-space: normal; line-height: 1.15; font-size: 13px; }
 }
 /* Touch sizes follow the input type, not the screen width */
@@ -536,6 +559,15 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
   .movers button, .more summary { min-height: 44px; align-items: center; }
   .footer-links a { padding: 11px 0; }
   input[type="range"] { height: 36px; }
+}
+/* A phone on its side: give the expanded chart the whole height */
+@media (max-height: 500px) and (max-width: 1023px) {
+  .sheet.expanded .sheet-grabber, .sheet.expanded .chart-foot { display: none; }
+  .sheet.expanded .sheet-header { padding: 2px 8px 2px 18px; }
+  .sheet.expanded .sheet-chart { padding-top: 6px; padding-bottom: 4px; }
+  .sheet.expanded .sheet-tools { flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .sheet.expanded .sheet-tools > * { flex: none; }
+  .sheet.expanded .chart-head { margin: 6px 0 2px; }
 }
 /* Installed app, light theme: the translucent status bar has white text, so give it a dark strip */
 @media (display-mode: standalone) {

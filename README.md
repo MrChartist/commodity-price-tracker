@@ -23,7 +23,12 @@
   <img src="assets/screenshots/dashboard-dark.png" alt="Dashboard in dark theme with the landed cost calculator, market summary and filters" width="100%">
 </p>
 
-**Contents:** [What it does](#what-it-does) · [Feature tour](#feature-tour) · [How to use](#how-to-use) · [Commodities](#the-40-commodities) · [Worked example](#worked-example) · [Shortcuts and links](#keyboard-shortcuts-and-links) · [Data](#how-the-data-stays-live) · [Run it locally](#run-it-locally) · [Fork it](#fork-it-and-run-your-own)
+<p align="center">
+  <img src="assets/screenshots/demo.gif" alt="Short clip: opening gold, then switching to Renko, area, landed rupees, drawing a trend line and comparing with silver" width="100%">
+  <br><sub>Fourteen seconds with gold: candles, Renko, landed rupees, a trend line, then a comparison with silver.</sub>
+</p>
+
+**Contents:** [What it does](#what-it-does) · [Feature tour](#feature-tour) · [How to use](#how-to-use) · [Commodities](#the-40-commodities) · [Worked example](#worked-example) · [Shortcuts and links](#keyboard-shortcuts-and-links) · [Data](#how-the-data-stays-live) · [Run it locally](#run-it-locally) · [Fork it](#fork-it-and-run-your-own) · [Risks and limits](#risks-and-limits)
 
 ---
 
@@ -92,15 +97,28 @@ Compare draws a second commodity as a percentage change from the same start date
 
 <img src="assets/screenshots/chart-compare.png" alt="Gold and silver compared as percentage change over one year" width="100%">
 
-### Light theme and phones
+### On a phone
+
+<table>
+  <tr>
+    <td width="25%"><img src="assets/screenshots/mobile.png" alt="Dashboard on a phone with the calculator and market summary"></td>
+    <td width="25%"><img src="assets/screenshots/mobile-commodity.png" alt="Gold on a phone with its landed price, chart controls and candles"></td>
+    <td width="25%"><img src="assets/screenshots/mobile-draw.png" alt="Expanded Brent crude chart in rupees with a trend line and drawing tools"></td>
+    <td width="25%"><img src="assets/screenshots/mobile-heatmap.png" alt="Geopolitics heat map of one-year changes on a phone"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Calculate</b><br>Any quantity, in rupees</td>
+    <td align="center"><b>Read</b><br>Landed price first, then the chart</td>
+    <td align="center"><b>Draw</b><br>Expanded, with trend lines</td>
+    <td align="center"><b>Scan</b><br>Geopolitics heat map</td>
+  </tr>
+</table>
+
+Tap the chart to read any day. Turn the phone sideways and choose Expand for the widest view. Phones start with 6 months so that candles stay readable. Your range and chart style are remembered.
+
+### Light theme
 
 <img src="assets/screenshots/dashboard-light.png" alt="Dashboard in light theme" width="100%">
-
-<p align="center">
-  <img src="assets/screenshots/mobile.png" alt="Dashboard on a phone" width="32%">
-  &nbsp;&nbsp;
-  <img src="assets/screenshots/mobile-commodity.png" alt="LNG commodity page on a phone" width="32%">
-</p>
 
 ### Documentation page
 
@@ -253,12 +271,23 @@ scripts/          Data fetchers, publisher and local dev server (Node, no packag
 assets/ · brand/ · icons/   Screenshots, Mr. Chartist logo, app icons
 ```
 
-## Accuracy and limits
+## Risks and limits
 
-- Quotes are derived from international benchmarks. This is **not** NSE or MCX data, and Indian market prices will differ.
-- Duty rates and their effective dates are entered by hand from public notifications. **Needs verification** against the latest CBIC notifications before you rely on them. Found a wrong rate? Open a [data correction](../../issues/new?template=data_correction.yml).
-- Futures contracts roll, so a day change can occasionally look odd around a roll.
-- For information and education only. Not financial or trading advice.
+Read this before you use a number from the tracker for a real decision.
+
+| Risk | What it means | What to do |
+|---|---|---|
+| **Not an Indian market price** | Prices are derived from international benchmarks. This is **not** NSE or MCX data, and Indian prices will differ | Check the exchange or your supplier |
+| **Duty can change overnight** | Rates and dates are entered by hand from public notifications. **Needs verification** | Check the latest CBIC notification. Found a wrong rate? Open a [data correction](../../issues/new?template=data_correction.yml) |
+| **Landed is not the full cost** | Freight, insurance, GST, port charges and margin are not included | Add them with the extra costs slider |
+| **Prices can be late** | Scheduled updates can be delayed, and each price shows its real age | Look for the Live, Cached, Stale or Indicative label |
+| **Typed-in levels** | Nine commodities have no free live feed | Treat Indicative prices as a rough guide only |
+| **Futures contracts roll** | A day change can look odd when the front month changes | Compare a longer range |
+| **Rupee history uses today's duty** | Past duty changes are not shown in rupee charts | Use the dollar chart for long comparisons |
+| **Some chart styles are not traded prices** | Heikin Ashi candles are averages. Renko, line break, Kagi and point and figure do not have an even time axis | Switch to candles for actual prices |
+| **Alerts need an open page** | They are checked only while the tracker is open | Do not rely on them for time-critical decisions |
+
+For information and education only. Not financial or trading advice.
 
 ## Contributing
 

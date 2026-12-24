@@ -317,6 +317,7 @@
       <div class="sheet-heading">
         <h2 class="sheet-title" id="chart-title">Commodity</h2>
         <p class="sheet-sub" id="chart-sub"></p>
+        <p class="sheet-price" id="sheet-price"></p>
       </div>
       <button type="button" class="icon-btn" id="sheet-star" data-action="watch"></button>
       <button type="button" class="icon-btn" id="sheet-prev" aria-label="Previous commodity"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span></button>
@@ -367,13 +368,15 @@
             <label class="sr-only" for="chart-compare">Compare with</label>
             <select id="chart-compare"></select>
           </div>
+        </div>
+        <div class="chart-head">
+          <div class="chart-readout" id="chart-readout" aria-hidden="true"></div>
           <div class="tool-set">
-            <button type="button" class="tool-btn" id="chart-log" aria-pressed="false" title="Equal percentage moves take equal height">Log</button>
-            <button type="button" class="tool-btn" id="chart-draw" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg>Draw</button>
+            <button type="button" class="tool-btn" id="chart-log" aria-pressed="false" aria-label="Log scale" title="Equal percentage moves take equal height">Log</button>
+            <button type="button" class="tool-btn" id="chart-draw" aria-pressed="false" aria-label="Draw on the chart" title="Draw on the chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg><span>Draw</span></button>
             <button type="button" class="tool-btn icon-only" id="chart-expand" aria-pressed="false" aria-label="Expand chart" title="Expand chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
           </div>
         </div>
-        <div class="chart-readout" id="chart-readout" aria-hidden="true"></div>
         <div class="chart-stage" id="chart-stage"><div class="chart-rail" id="chart-rail" hidden></div><div class="chart-container" id="chart-container"></div></div>
         <p class="chart-foot"><span id="chart-data-range"></span> <span id="chart-source"></span></p>
       </section>
