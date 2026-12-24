@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>Commodity Price Tracker India | Live Prices &amp; Import Duty</title>
-<meta name="description" content="Live prices for 30+ metals, energy and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.">
+<meta name="description" content="Live prices for 40 energy, metal and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.">
 <meta name="author" content="Mr. Chartist">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://commodity.mrchartist.com/">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Commodity Price Tracker by @MrChartist">
 <meta property="og:locale" content="en_IN">
 <meta property="og:title" content="Commodity Price Tracker India | Live Prices & Import Duty">
-<meta property="og:description" content="Live prices for 30+ metals, energy and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.">
+<meta property="og:description" content="Live prices for 40 energy, metal and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.">
 <meta property="og:url" content="https://commodity.mrchartist.com/">
 <meta property="og:image" content="https://commodity.mrchartist.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta name="twitter:site" content="@mr_chartist">
 <meta name="twitter:creator" content="@mr_chartist">
 <meta name="twitter:title" content="Commodity Price Tracker India | Live Prices & Import Duty">
-<meta name="twitter:description" content="Live prices for 30+ metals, energy and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.">
+<meta name="twitter:description" content="Live prices for 40 energy, metal and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.">
 <meta name="twitter:image" content="https://commodity.mrchartist.com/og-image.png">
 <meta name="twitter:image:alt" content="Commodity Price Tracker by @MrChartist">
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -47,8 +47,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Commodities">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=DM+Serif+Display&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&family=DM+Serif+Display&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 <script src="pwa-register.js" defer></script>
 <script type="application/ld+json">
@@ -70,7 +70,7 @@
    "@id": "https://commodity.mrchartist.com/#app",
    "name": "Commodity Price Tracker by @MrChartist",
    "url": "https://commodity.mrchartist.com/",
-   "description": "Live prices for 30+ metals, energy and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.",
+   "description": "Live prices for 40 energy, metal and agri commodities with India import landed price and customs duty (BCD, AIDC, SWS) breakdowns.",
    "applicationCategory": "FinanceApplication",
    "operatingSystem": "Any (web browser)",
    "browserRequirements": "Requires JavaScript",
@@ -146,7 +146,7 @@
      "name": "Where does the price data come from?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "International futures and forex come from Yahoo Finance, fetched by a scheduled GitHub Actions job (scheduled every 5 minutes; GitHub may delay it, and the page shows the real age). Gold, silver, platinum and palladium spot comes from gold-api.com about every minute. Commodities with no free live feed (Zinc, Nickel, Lead, Tin, Iron Ore, Lithium, Cobalt, Canola and Palm oil) use manually updated indicative levels."
+      "text": "International futures and forex come from Yahoo Finance, fetched by a scheduled GitHub Actions job (scheduled every 5 minutes; GitHub may delay it, and the page shows the real age). Gold, silver, platinum and palladium spot comes from gold-api.com about every minute. Asian LNG, iron ore, palm oil and urea use the latest daily settlement. Commodities with no free feed (Zinc, Nickel, Lead, Tin, Lithium, Cobalt, Canola oil, Thermal Coal and Uranium) use manually updated indicative levels."
      }
     },
     {
@@ -162,7 +162,6 @@
  ]
 }
 </script>
-<script src="vendor/lightweight-charts.standalone.production.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#commodity-grid">Skip to prices</a>
@@ -173,13 +172,16 @@
 </svg>
 
 <div id="app">
-  <!-- ── NAVIGATION BAR (translucent; large title collapses into it on scroll) ── -->
   <header class="navbar" id="navbar">
     <div class="navbar-inner">
-      <div class="nav-title" aria-hidden="true">
-        <span class="app-tile app-tile-sm"><svg viewBox="0 0 1024 1024"><use href="#mc-symbol"/></svg></span>
-        <span class="nav-title-text">Commodity Price Tracker</span>
-      </div>
+      <a class="brand" href="./" aria-label="Commodity Price Tracker by Mr. Chartist, home">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true"><use href="#mc-symbol"/></svg>
+        <span class="brand-name">Commodity Price Tracker</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="docs.html">Docs</a>
+        <a href="about.html">About</a>
+      </nav>
       <div class="nav-actions">
         <div class="status-pill" id="status-pill" role="status" aria-live="polite" aria-atomic="true" title="Connecting">
           <span class="status-dot" aria-hidden="true"></span>
@@ -196,39 +198,60 @@
   </header>
 
   <main class="wrap" id="main">
-    <!-- ── LARGE TITLE ── -->
-    <div class="large-title">
-      <span class="app-tile"><svg viewBox="0 0 1024 1024" role="img" aria-label="Mr. Chartist"><use href="#mc-symbol"/></svg></span>
-      <div class="lt-text">
-        <h1 class="h-title">Commodity Price Tracker</h1>
-        <p class="h-sub">by <a href="https://mrchartist.com" target="_blank" rel="noopener">@MrChartist</a> · India import landed prices</p>
+    <h1 class="h-title">What does it cost to land in India?</h1>
+
+    <!-- ── LANDED COST CALCULATOR ── -->
+    <section class="calc" id="calc" aria-label="Landed cost calculator">
+      <div class="calc-main">
+        <div class="calc-say">
+          <label class="sr-only" for="calc-qty">Quantity</label>
+          <input id="calc-qty" type="number" inputmode="decimal" min="0" step="any" value="10">
+          <label class="sr-only" for="calc-unit">Unit</label>
+          <select id="calc-unit"></select>
+          <span>of</span>
+          <span class="calc-tail">
+            <label class="sr-only" for="calc-key">Commodity</label>
+            <select id="calc-key"></select>
+            <span>lands at</span>
+          </span>
+        </div>
+        <output class="calc-total" id="calc-total" for="calc-qty calc-unit calc-key calc-fx calc-duty calc-extra">—</output>
+        <div class="stack" id="calc-stack" aria-hidden="true">
+          <i class="stack-goods"></i><i class="stack-duty"></i><i class="stack-extra"></i>
+        </div>
+        <dl class="stack-key" id="calc-legend"></dl>
       </div>
-    </div>
-
-    <!-- ── MARKET SUMMARY + HONEST STATUS ── -->
-    <section class="summary" id="market-summary" aria-label="Market summary"></section>
-    <p class="status-line" id="status-line">Connecting to price feeds…</p>
-
-    <!-- ── CATEGORY SEGMENTED CONTROL ── -->
-    <div class="segmented seg-scroll" id="category-tabs" role="group" aria-label="Filter by category">
-      <span class="seg-thumb" aria-hidden="true"></span>
-      <button type="button" class="seg-btn active" data-cat="all" aria-pressed="true">All</button>
-      <button type="button" class="seg-btn" data-cat="precious" aria-pressed="false">Precious</button>
-      <button type="button" class="seg-btn" data-cat="industrial" aria-pressed="false">Industrial</button>
-      <button type="button" class="seg-btn" data-cat="energy" aria-pressed="false">Energy</button>
-      <button type="button" class="seg-btn" data-cat="agri" aria-pressed="false">Agri</button>
-      <button type="button" class="seg-btn" data-cat="watchlist" aria-pressed="false">Watchlist <span class="seg-count" data-watch-count>0</span></button>
-    </div>
-
-    <!-- ── LIVE FX ── -->
-    <section class="fx-strip" id="currency-ticker" aria-label="Live foreign exchange rates">
-      <div class="fx-label">Live FX</div>
-      <div class="fx-rates" id="currency-rates" tabindex="0" role="group" aria-label="Foreign exchange rates, scroll sideways for more">
-        <div class="fx-item"><span class="fx-pair">USD / INR</span><span class="fx-rate">—</span></div>
+      <button type="button" class="calc-more" id="calc-more" aria-expanded="false" aria-controls="calc-side">Change the rate, duty or extra costs</button>
+      <div class="calc-side" id="calc-side">
+        <div class="knob"><label for="calc-fx">USD/INR</label><output id="calc-fx-out" for="calc-fx">—</output><input type="range" id="calc-fx" min="80" max="110" step="0.05"></div>
+        <div class="knob"><label for="calc-duty">Duty rate</label><output id="calc-duty-out" for="calc-duty">—</output><input type="range" id="calc-duty" min="0" max="100" step="0.25"></div>
+        <div class="knob"><label for="calc-extra">Freight, GST or margin</label><output id="calc-extra-out" for="calc-extra">0%</output><input type="range" id="calc-extra" min="0" max="40" step="0.5" value="0"></div>
+        <p class="calc-hint" id="calc-hint"></p>
+        <div class="calc-actions">
+          <button type="button" class="text-btn" id="calc-reset" disabled>Reset to live values</button>
+          <button type="button" class="text-btn" id="calc-copy">Copy result</button>
+        </div>
       </div>
     </section>
 
-    <!-- ── SEARCH + SORT ── -->
+    <!-- ── MARKET PULSE + RATES ── -->
+    <section class="pulse" id="market-summary" aria-label="Market summary"></section>
+    <section class="rates" id="currency-rates" tabindex="0" aria-label="Exchange rates and market gauges, scroll sideways for more"></section>
+    <p class="status-line" id="status-line">Connecting to price feeds…</p>
+
+    <!-- ── FILTERS ── -->
+    <div class="tabs-bar">
+      <div class="segmented seg-scroll" id="category-tabs" role="group" aria-label="Filter by category">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" class="seg-btn active" data-cat="all" aria-pressed="true">All</button>
+        <button type="button" class="seg-btn" data-cat="geo" aria-pressed="false">Geopolitics</button>
+        <button type="button" class="seg-btn" data-cat="energy" aria-pressed="false">Energy</button>
+        <button type="button" class="seg-btn" data-cat="precious" aria-pressed="false">Precious</button>
+        <button type="button" class="seg-btn" data-cat="industrial" aria-pressed="false">Industrial</button>
+        <button type="button" class="seg-btn" data-cat="agri" aria-pressed="false">Agri</button>
+        <button type="button" class="seg-btn" data-cat="watchlist" aria-pressed="false">Watchlist <span class="seg-count" data-watch-count>0</span></button>
+      </div>
+    </div>
     <div class="toolbar">
       <div class="search-field" id="search-field">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -238,71 +261,152 @@
         </button>
         <kbd class="kbd-hint" aria-hidden="true" title="Press / to search">/</kbd>
       </div>
-      <div class="segmented" id="sort-seg" role="group" aria-label="Sort commodities">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button type="button" class="seg-btn active" data-sort="default" aria-pressed="true">Default</button>
-        <button type="button" class="seg-btn" data-sort="az" aria-pressed="false">A–Z</button>
-        <button type="button" class="seg-btn" data-sort="gainers" aria-pressed="false">Gainers</button>
-        <button type="button" class="seg-btn" data-sort="losers" aria-pressed="false">Losers</button>
+      <div class="select-wrap" id="sort-wrap">
+        <label class="sr-only" for="sort-select">Sort commodities</label>
+        <select id="sort-select">
+          <option value="default">Default order</option>
+          <option value="az">Name, A–Z</option>
+          <option value="gainers">Day, top gainers</option>
+          <option value="losers">Day, top losers</option>
+          <option value="week">1-week change</option>
+          <option value="month">1-month change</option>
+          <option value="year">1-year change</option>
+          <option value="duty">Duty, highest first</option>
+        </select>
       </div>
+      <div class="select-wrap" id="period-wrap" hidden>
+        <label class="sr-only" for="map-period">Heat map period</label>
+        <select id="map-period">
+          <option value="d">Day change</option>
+          <option value="w">1-week change</option>
+          <option value="m">1-month change</option>
+          <option value="q">3-month change</option>
+          <option value="y">1-year change</option>
+        </select>
+      </div>
+      <div class="segmented" id="view-seg" role="group" aria-label="Layout">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" class="seg-btn active" data-view="cards" aria-pressed="true">Cards</button>
+        <button type="button" class="seg-btn" data-view="table" aria-pressed="false">Table</button>
+        <button type="button" class="seg-btn" data-view="map" aria-pressed="false">Heat map</button>
+      </div>
+      <button type="button" class="text-btn" id="csv-btn">Download CSV</button>
     </div>
     <p class="sr-only" id="result-count" aria-live="polite"></p>
 
-    <!-- ── COMMODITY CARDS ── -->
-    <div class="commodity-grid" id="commodity-grid">
-      <!-- Cards generated by JS -->
-    </div>
+    <div class="board" id="commodity-grid"></div>
     <noscript><p class="empty-state">JavaScript is required to load live prices.</p></noscript>
 
-    <!-- ── FOOTER ── -->
     <footer class="app-footer">
       <nav class="footer-links" aria-label="Links">
         <a href="docs.html">Methodology &amp; docs</a>
         <a href="about.html">About</a>
+        <a href="https://github.com/MrChartist/commodity-price-tracker" target="_blank" rel="noopener">Source code</a>
         <a href="https://mrchartist.com" target="_blank" rel="noopener">@MrChartist</a>
       </nav>
       <p class="footer-note">Derived from international benchmarks, not NSE or MCX data. Illustrative only. Not financial advice.</p>
     </footer>
   </main>
-
 </div>
 
-<!-- ── CHART SHEET (bottom sheet on phones, centred window on desktop) ── -->
+<!-- ── COMMODITY SHEET (bottom sheet on phones, centred window on desktop) ── -->
 <div class="sheet-overlay" id="chart-modal" hidden>
-  <div class="sheet" id="chart-sheet" role="dialog" aria-modal="true" aria-labelledby="chart-title" aria-describedby="chart-sub" tabindex="-1">
+  <div class="sheet" id="chart-sheet" role="dialog" aria-modal="true" aria-labelledby="chart-title" tabindex="-1">
     <div class="sheet-grabber" id="sheet-grabber" aria-hidden="true"><span class="sheet-handle"></span></div>
     <div class="sheet-header">
       <div class="sheet-heading">
-        <h2 class="sheet-title" id="chart-title">Chart</h2>
+        <h2 class="sheet-title" id="chart-title">Commodity</h2>
         <p class="sheet-sub" id="chart-sub"></p>
+        <p class="sheet-price" id="sheet-price"></p>
       </div>
-      <button type="button" class="icon-btn sheet-close" id="chart-close" aria-label="Close chart">
+      <button type="button" class="icon-btn" id="sheet-star" data-action="watch"></button>
+      <button type="button" class="icon-btn" id="sheet-prev" aria-label="Previous commodity"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></span></button>
+      <button type="button" class="icon-btn" id="sheet-next" aria-label="Next commodity"><span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>
+      <button type="button" class="icon-btn" id="chart-close" aria-label="Close">
         <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></span>
       </button>
     </div>
-    <div class="sheet-tools">
-      <div class="segmented seg-scroll" id="chart-timeframes" role="group" aria-label="Chart time range">
-        <span class="seg-thumb" aria-hidden="true"></span>
-        <button type="button" class="seg-btn" data-range="1mo" aria-pressed="false">1M</button>
-        <button type="button" class="seg-btn" data-range="3mo" aria-pressed="false">3M</button>
-        <button type="button" class="seg-btn" data-range="6mo" aria-pressed="false">6M</button>
-        <button type="button" class="seg-btn active" data-range="1y" aria-pressed="true">1Y</button>
-        <button type="button" class="seg-btn" data-range="5y" aria-pressed="false">5Y</button>
-        <button type="button" class="seg-btn" data-range="10y" aria-pressed="false">10Y</button>
-        <button type="button" class="seg-btn" data-range="max" aria-pressed="false">Max</button>
+    <div class="sheet-body" id="sheet-body">
+      <section class="sheet-chart" id="sheet-chart" aria-label="Price chart">
+        <div class="sheet-tools">
+          <div class="segmented seg-scroll" id="chart-timeframes" role="group" aria-label="Chart time range">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" class="seg-btn" data-range="1mo" aria-pressed="false">1M</button>
+            <button type="button" class="seg-btn" data-range="3mo" aria-pressed="false">3M</button>
+            <button type="button" class="seg-btn" data-range="6mo" aria-pressed="false">6M</button>
+            <button type="button" class="seg-btn active" data-range="1y" aria-pressed="true">1Y</button>
+            <button type="button" class="seg-btn" data-range="5y" aria-pressed="false">5Y</button>
+            <button type="button" class="seg-btn" data-range="10y" aria-pressed="false">10Y</button>
+            <button type="button" class="seg-btn" data-range="max" aria-pressed="false">Max</button>
+          </div>
+          <div class="select-wrap" id="chart-type-wrap">
+            <label class="sr-only" for="chart-type">Chart style</label>
+            <select id="chart-type">
+              <optgroup label="Every bar">
+                <option value="candles">Candles</option>
+                <option value="hollow">Hollow candles</option>
+                <option value="bars">Bars</option>
+                <option value="line">Line</option>
+                <option value="area">Area</option>
+                <option value="baseline">Above / below start</option>
+              </optgroup>
+              <optgroup label="Smoothed or by price move">
+                <option value="heikinAshi">Heikin Ashi</option>
+                <option value="renko">Renko</option>
+                <option value="lineBreak">Line break</option>
+                <option value="kagi">Kagi</option>
+                <option value="pointFigure">Point and figure</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="segmented" id="chart-ccy" role="group" aria-label="Chart currency">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button type="button" class="seg-btn active" data-ccy="usd" aria-pressed="true" aria-label="US dollars, international price">$</button>
+            <button type="button" class="seg-btn" data-ccy="inr" aria-pressed="false" aria-label="Rupees, India landed price">₹</button>
+          </div>
+          <div class="select-wrap">
+            <label class="sr-only" for="chart-compare">Compare with</label>
+            <select id="chart-compare"></select>
+          </div>
+        </div>
+        <div class="chart-head">
+          <div class="chart-readout" id="chart-readout" aria-hidden="true"></div>
+          <div class="tool-set">
+            <button type="button" class="tool-btn" id="chart-log" aria-pressed="false" aria-label="Log scale" title="Equal percentage moves take equal height">Log</button>
+            <button type="button" class="tool-btn" id="chart-draw" aria-pressed="false" aria-label="Draw on the chart" title="Draw on the chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/><path d="M14 7l3 3"/></svg><span>Draw</span></button>
+            <button type="button" class="tool-btn icon-only" id="chart-expand" aria-pressed="false" aria-label="Expand chart" title="Expand chart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+          </div>
+        </div>
+        <div class="chart-stage" id="chart-stage"><div class="chart-rail" id="chart-rail" hidden></div><div class="chart-container" id="chart-container"></div></div>
+        <p class="chart-foot"><span id="chart-data-range"></span> <span id="chart-source"></span></p>
+      </section>
+      <div class="sheet-rail">
+        <div id="sheet-live"></div>
+        <section class="rail-sec" id="alert-sec">
+          <h3>Price alert</h3>
+          <form id="alert-form">
+            <label for="alert-level" id="alert-label">Tell me when the landed price reaches</label>
+            <div class="alert-row"><input id="alert-level" type="number" inputmode="decimal" min="0" step="any" required><button type="submit" class="pill-btn">Set alert</button></div>
+          </form>
+          <ul class="alert-list" id="alert-list"></ul>
+          <p class="fine">Checked at each refresh while this page is open. Saved on this device only.</p>
+        </section>
+        <section class="rail-sec rail-share">
+          <button type="button" class="text-btn" data-action="share">Share price</button>
+          <button type="button" class="text-btn" data-action="image">Save as image</button>
+          <button type="button" class="text-btn" data-action="calc">Open in calculator</button>
+        </section>
       </div>
-    </div>
-    <div class="chart-container" id="chart-container"></div>
-    <div class="sheet-footer">
-      <span id="chart-source">Data: Yahoo Finance · For illustrative purposes only</span>
-      <span id="chart-data-range"></span>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js"></script>
-<script src="app.js"></script>
+<script src="config.js" defer></script>
+<script src="history.js" defer></script>
+<script src="app.js" defer></script>
+<script src="motion.js" defer></script>
+<script src="ui.js" defer></script>
 </body>
 </html>

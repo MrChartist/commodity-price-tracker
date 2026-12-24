@@ -8,11 +8,28 @@ const SPOT = ['XAU', 'XAG', 'XPT', 'XPD'];
 const FX_KEEP = ['INR', 'EUR', 'GBP', 'JPY', 'CNY', 'AED', 'CAD', 'AUD', 'CHF', 'SGD', 'MYR', 'BRL'];
 const pickFx = r => (r ? Object.fromEntries(FX_KEEP.filter(k => typeof r[k] === 'number').map(k => [k, r[k]])) : null);
 
+// Some contracts (JKM LNG, iron ore, palm oil, urea) have current daily settlements but a missing or years-old
+// live quote. For those, use the last two settlements and say so (`eod`). Settlements older than a week are dropped.
+function settlementQuote(r) {
+  const m = r.meta || {};
+  const ts = r.timestamp || [], closes = r.indicators?.quote?.[0]?.close || [];
+  const bars = ts.map((t, i) => [t, closes[i]]).filter(b => typeof b[1] === 'number');
+  const last = bars[bars.length - 1];
+  if (!last) return null;
+  const quoteIsCurrent = typeof m.regularMarketPrice === 'number' && m.regularMarketPrice > 0 && m.regularMarketTime && m.regularMarketTime > last[0] - 5 * 86400;
+  if (quoteIsCurrent || Date.now() / 1000 - last[0] > 7 * 86400) return null;
+  const prev = bars.length > 1 ? bars[bars.length - 2][1] : null;
+  return { price: last[1], prev, currency: m.currency || 'USD', marketTime: last[0], volume: null, prevVolume: null, roll: false, eod: true };
+}
+
 async function quote(sym) {
   try {
     const r = await yahooChart(sym, 'interval=1d&range=5d');
     const m = r.meta || {};
+    const settled = settlementQuote(r);
+    if (settled) return [sym, settled];
     if (typeof m.regularMarketPrice !== 'number') return [sym, null];
+    if (m.regularMarketTime && Date.now() / 1000 - m.regularMarketTime > 10 * 86400) return [sym, null];
     // Previous session close. The last daily bar is today's session only when its date
     // (in the exchange timezone) equals the latest market-time date.
     const ts = r.timestamp || [];
@@ -40,8 +57,9 @@ async function quote(sym) {
     const v = m.regularMarketVolume;
     // Front-month roll: the continuous series jumps to the next contract, so a big gap on a volume
     // spike is a contract change, not a market move. The client hides the day change for these.
-    const roll = typeof prev === 'number' && prev > 0 && Math.abs(price / prev - 1) >= 0.08 &&
-      typeof v === 'number' && typeof prevVolume === 'number' && v >= 1.8 * prevVolume;
+    // The same applies when a thin contract gaps with no recorded volume in the previous session (seen on aluminium).
+    const gap = typeof prev === 'number' && prev > 0 ? Math.abs(price / prev - 1) : 0;
+    const roll = typeof v === 'number' && (prevVolume ? gap >= 0.08 && v >= 1.8 * prevVolume : gap >= 0.06);
     return [sym, { price, prev, currency: m.currency || 'USD', marketTime: m.regularMarketTime || null, volume: typeof v === 'number' && v > 0 ? v : null, prevVolume, roll }];
   } catch (e) { return [sym, null]; }
 }

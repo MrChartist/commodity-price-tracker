@@ -11,7 +11,7 @@
     b.textContent = 'A new version is available. ';
     var btn = document.createElement('button');
     btn.textContent = 'Update';
-    btn.style.cssText = 'background:#0a84ff;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 12px inherit;cursor:pointer';
+    btn.style.cssText = 'background:#5B53EA;color:#fff;border:0;border-radius:8px;padding:6px 12px;font:700 12px inherit;cursor:pointer';
     btn.onclick = function () { worker.postMessage('SKIP_WAITING'); };
     b.appendChild(btn);
     document.body.appendChild(b);
